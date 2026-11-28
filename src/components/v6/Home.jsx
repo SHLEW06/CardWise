@@ -17,6 +17,7 @@ import { walletCards } from "../../engine/v5/lab.js";
 import WhyThisCard from "../v7/WhyThisCard.jsx";
 import { Reveal, CountUp } from "./motion.jsx";
 import { buildPlan } from "../../engine/v5/plan.js";
+import { multiplierCeiling } from "../../engine/v5/ceiling.js";
 import PlanAdvice from "./PlanAdvice.jsx";
 import BenefitsStrip, { benefitRowsFromValue } from "../v7/BenefitsStrip.jsx";
 import { Rise } from "../v7/motion/motion.jsx";
@@ -48,6 +49,9 @@ export default function Home({ profile: raw, offers = [], onOpenCard, onGo, onSe
     try { return Object.fromEntries(walletCards(profile.cardsHeld, profile, s.current).map((r) => [r.cardId, r.net])); } catch { return {}; }
   }, [profile, s]);
   const bestBenefits = useMemo(() => benefitRowsFromValue(s.best?.value), [s]);
+  const ceiling = useMemo(() => { try { return multiplierCeiling(profile); } catch { return null; } }, [profile]);
+  /* Rewards shown as net + fees − benefits, so the three always add up to the headline. */
+  const parts = s.current ? { E: s.current.net + s.current.F - s.current.U, U: s.current.U, F: s.current.F } : null;
 
   if (!cards.length) {
     return (
@@ -80,6 +84,7 @@ export default function Home({ profile: raw, offers = [], onOpenCard, onGo, onSe
           <p className="t-lead">{move?.kind === "pay-balance" ? move.sentence : s.current.net < 0
             ? `Right now your fees cost more than you get back — your next move below fixes that.`
             : `That's after their yearly fees, across ${cards.length} card${cards.length === 1 ? "" : "s"}, counting only the perks you told us you'd use.`}</p>
+          {move?.kind !== "pay-balance" && parts && <p className="t-small home-net-parts" data-testid="home-net-parts">Total net value: {money(parts.E)} in rewards + {money(parts.U)} in benefits − {money(parts.F)} in fees = {s.current.net < 0 ? "−" : ""}{money(s.current.net)} a year.</p>}
           <div className="home-actions">
             {move && <a className="btn btn-signal" href="#next-move">See your next move <ArrowRight size={18} aria-hidden="true" /></a>}
             <SimulateCta testId="home-simulate" onClick={() => onGo?.("lab")} now={s.current.net} best={s.best.value.net} />
@@ -89,6 +94,7 @@ export default function Home({ profile: raw, offers = [], onOpenCard, onGo, onSe
             <div className="home-basis">
               <p className="t-small" data-testid="home-score-basis">{s.scoreText}</p>
               <p className="t-caption" data-testid="home-best">Best possible wallet for you: <span className="t-value">{money(s.best.value.net)} a year</span></p>
+              {ceiling?.total > 0 && <p className="t-caption" data-testid="home-ceiling" title="Each category's spending on the card with the best rate for it, caps and point values included. Fees, benefits and sign-up bonuses are left out. No real wallet carries a card for every category, so treat it as a reference line.">Best rates on every category: <span className="t-value">{money(ceiling.total)} a year</span> in rewards. Your cards earn {money(parts.E)} of it ({Math.min(100, Math.round(100 * parts.E / ceiling.total))}%).</p>}
             </div>
           </div>
         </Reveal>

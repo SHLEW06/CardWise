@@ -13,6 +13,7 @@ These supersede the matching lines in the 2026-11-25 rules below. The full list 
 - **Built-in preferences are shown with their cost** (`plan.tilts`): the catch-all rule, the Chase rule for a skipped goal, the new-membership margin and the no-fee first card. The next card also shows the runner-up and the yearly difference.
 - **Share links carry the v5 profile** (`#p=`, v3), so the person opening one sees the sender's wallet.
 - **Caps are annual.** Profiles hold average monthly spending, so a monthly or quarterly cap is 12× or 4× its period amount. Routing month by month would only differ with month-by-month spending, which the survey doesn't collect.
+- **Home shows the total net value and a multiplier ceiling** (2026-11-28). The net line spells out rewards + benefits − fees. The ceiling (`ceiling.js`) puts each spending category on the eligible card with the best rate for it, with that card's caps and the best point value any eligible wallet reaches; Bilt is also tried with everyday spending on it, since its rent points depend on that. It leaves out fees, benefits and sign-up bonuses, and no real wallet carries a card per category, so it is a reference line: the score still compares against the recommended wallet. Tests check that no real wallet earns more (300 random wallets in the suite; 3,000 wallets and the 200 personas when built).
 
 ## Rules — 2026-11-25 trust audit
 
