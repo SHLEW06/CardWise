@@ -41,3 +41,44 @@ describe("multiplier ceiling", () => {
     expect(b).toBeGreaterThanOrEqual(a);
   });
 });
+
+describe("multiplier ceiling, stacked and pick-one cards", () => {
+  it("stays above a wallet that splits a capped category across two cards", () => {
+    // $1,200/mo groceries: BCP 6% on the first $6,000, then BCE 3% on the next $6,000
+    const p = { ...base, spend: { ...zero, groceries: 1200 }, cardsHeld: ["bcp", "amex-bce"] };
+    const real = walletValue(p.cardsHeld, p).E;
+    expect(real).toBeGreaterThan(560);
+    expect(multiplierCeiling(p).total).toBeGreaterThanOrEqual(real - 1);
+  });
+
+  it("counts a pick-one 5% card on one category only", () => {
+    const p = { ...base, spend: { ...zero, dining: 400, gas: 400, drugstores: 100 }, cardsHeld: ["citi-custom-cash"] };
+    const c = multiplierCeiling(p);
+    expect(c.rows.filter((r) => r.split.some((s) => s.cardId === "citi-custom-cash" && s.pct >= 5)).length).toBeLessThanOrEqual(1);
+  });
+});
+
+describe("multiplier ceiling, display", () => {
+  it("names the cheaper card when two cards tie on a category", () => {
+    const c = multiplierCeiling({ ...base, spend: { ...zero, other: 800 }, cardsHeld: [] });
+    const fee = (id) => CARDS.find((x) => x.id === id)?.annualFee || 0;
+    expect(c.rows[0].split.length).toBeGreaterThan(0);
+    expect(fee(c.rows[0].cardId)).toBe(0);
+  });
+
+  it("each row's split adds up to the row's value and the total", () => {
+    const c = multiplierCeiling({ ...base, spend: { ...zero, dining: 400, groceries: 1200, gas: 200, other: 600 }, cardsHeld: ["bcp"] });
+    for (const r of c.rows) expect(r.split.reduce((t, x) => t + x.dollars, 0)).toBeLessThanOrEqual(r.spend + 1);
+    expect(Math.abs(c.rows.reduce((t, r) => t + r.value, 0) - c.total)).toBeLessThanOrEqual(c.rows.length);
+  });
+});
+
+describe("multiplier ceiling, Bilt", () => {
+  it("stays above a Bilt wallet whose rent points unlock with everyday spending", () => {
+    // Persona P163: $2,000 rent, $500 everything else, all on Bilt Blue.
+    const p = { ...base, wants: "travel", spend: { ...zero, rent: 2000, other: 500 }, cardsHeld: ["bilt-blue"] };
+    const real = walletValue(p.cardsHeld, p).E;
+    expect(real).toBeGreaterThan(0);
+    expect(multiplierCeiling(p).total).toBeGreaterThanOrEqual(real - 1);
+  });
+});

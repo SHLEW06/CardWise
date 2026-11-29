@@ -141,4 +141,8 @@
 .v5 .t-small { font-size: var(--fs-small); color: var(--ink-2); margin: 0; }
 .v5 .home-basis { display: grid; gap: 4px; max-width: 26em; }
 .v5 .home-basis p { margin: 0; }
+.v5 .home-ceiling summary { cursor: pointer; list-style-position: outside; }
+.v5 .home-ceiling[open] summary { margin-bottom: 4px; }
+.v5 .home-ceiling-list { margin: 6px 0 0; padding-left: 1.1em; display: grid; gap: 2px; }
+.v5 .home-ceiling-list span { color: var(--ink, inherit); font-weight: 500; }
 .v5 a.btn { text-decoration: none; }

@@ -14,7 +14,7 @@ import FocalImage from "../v7/FocalImage.jsx";
 import CardFan from "../v7/CardFan.jsx";
 import SimulateCta from "../v7/SimulateCta.jsx";
 import { walletCards } from "../../engine/v5/lab.js";
-import WhyThisCard from "../v7/WhyThisCard.jsx";
+import WhyThisCard, { BUCKET_LABEL } from "../v7/WhyThisCard.jsx";
 import { Reveal, CountUp } from "./motion.jsx";
 import { buildPlan } from "../../engine/v5/plan.js";
 import { multiplierCeiling } from "../../engine/v5/ceiling.js";
@@ -94,7 +94,20 @@ export default function Home({ profile: raw, offers = [], onOpenCard, onGo, onSe
             <div className="home-basis">
               <p className="t-small" data-testid="home-score-basis">{s.scoreText}</p>
               <p className="t-caption" data-testid="home-best">Best possible wallet for you: <span className="t-value">{money(s.best.value.net)} a year</span></p>
-              {ceiling?.total > 0 && <p className="t-caption" data-testid="home-ceiling" title="Each category's spending on the card with the best rate for it, caps and point values included. Fees, benefits and sign-up bonuses are left out. No real wallet carries a card for every category, so treat it as a reference line.">Best rates on every category: <span className="t-value">{money(ceiling.total)} a year</span> in rewards. Your cards earn {money(parts.E)} of it ({Math.min(100, Math.round(100 * parts.E / ceiling.total))}%).</p>}
+              {ceiling?.total > 0 && (
+                <details className="home-ceiling" data-testid="home-ceiling">
+                  <summary className="t-caption">Most your spending could earn in rewards: <span className="t-value">{money(ceiling.total)} a year</span>. Your cards earn {money(parts.E)} of it ({Math.min(100, Math.round(100 * parts.E / ceiling.total))}%).</summary>
+                  <p className="t-caption" data-testid="home-ceiling-note">That's if you held every card you're eligible for, each category on its best card. Fees, benefits and sign-up bonuses are left out, so it's a reference line, not a target.</p>
+                  <ul className="home-ceiling-list" data-testid="home-ceiling-list">
+                    {ceiling.rows.filter((r) => r.split?.length).map((r) => (
+                      <li key={r.bucket} className="t-caption">
+                        <span>{BUCKET_LABEL[r.bucket] || r.bucket}</span>{" "}
+                        {r.split.map((x, i) => `${i ? "then " : ""}${cardDisplayName(BY_ID[x.cardId])} at ${x.pct}%${r.split.length > 1 ? ` on ${i ? "the next" : "the first"} ${money(x.dollars)}` : ""}`).join(", ")}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
             </div>
           </div>
         </Reveal>

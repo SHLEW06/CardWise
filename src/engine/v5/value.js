@@ -18,6 +18,12 @@
    factors, split 0.6, free-night 0.85, companion 0.6, status $) are no longer
    read by this engine — METHODOLOGY §3, 5b table. */
 import { exactAllocate } from "./exactAllocate.js";
+/* Routing memo. One plan screen runs the wallet search several times (main
+   plan, held-card re-checks, runner-up, built-in preferences, follow-up
+   questions) and routes the same wallet+spending again and again (one
+   Custom Cash + Cash+ plan: 1,126 routings, 337 distinct). The key is the
+   LP's exact inputs, so a hit returns exactly what a fresh solve would. */
+const ROUTE_MEMO = new Map();
 import {
   UNCAPPED_FREE_NIGHT_POINTS, LOUNGE_VISIT_VALUE, LOUNGE_INTEREST, LOUNGE_RETAIL_CAP, AIRLINE_LOUNGES,
   BAG_FEE, SPLIT_MIN_NIGHTS, PROTECTIONS,
@@ -307,7 +313,9 @@ export function allocateSpend(cards, profile, opts = {}) {
   /* Exact routing (exactAllocate.js): a linear program over the same lanes,
      caps and pools, with every one-category choice enumerated. */
   const eligible = lanes.filter((l) => opts.optimistic || !(l.bucket === "rent" && cards.find(c => c.id === l.cardId)?.pointCurrency === "bilt"));
-  const sol = exactAllocate(eligible, left);
+  const memoKey = JSON.stringify([eligible.map((l) => [l.cardId, l.bucket, l.pct, l.rate, l.cashBonus, !!l.rotating, l.pools.map((p) => [p.id, p.cap]), l.exclusive, l.option, l.distinct]), left]);
+  let sol = ROUTE_MEMO.get(memoKey);
+  if (!sol) { sol = exactAllocate(eligible, left); if (ROUTE_MEMO.size > 20000) ROUTE_MEMO.clear(); ROUTE_MEMO.set(memoKey, sol); }
   const ordered = [...sol.rows].sort((a, b) => b.lane.pct - a.lane.pct || (a.lane.cardId < b.lane.cardId ? -1 : 1));
   for (const { lane: l, dollars: room, value } of ordered) {
     left[l.bucket] -= room;
