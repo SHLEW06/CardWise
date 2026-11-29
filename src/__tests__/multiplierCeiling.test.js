@@ -74,6 +74,17 @@ describe("multiplier ceiling, display", () => {
 });
 
 describe("multiplier ceiling, Bilt", () => {
+  it("stays above Bilt Cash wallets, where cash-goal Bilt points are worth $0", () => {
+    // $3,000 rent and $3,000 everything else a month, $1,200 a year of Bilt Cash used:
+    // a Bilt card earns 4% Bilt Cash on everyday spending up to that use.
+    for (const id of ["bilt-blue", "bilt-obsidian", "bilt-palladium"]) for (const use of [300, 1200]) {
+      const p = { ...base, biltCashAnnualUse: use, spend: { ...zero, rent: 3000, other: 3000 }, cardsHeld: [id] };
+      const real = walletValue(p.cardsHeld, p).E;
+      expect(real).toBeGreaterThan(0);
+      expect(multiplierCeiling(p).total).toBeGreaterThanOrEqual(real - 1);
+    }
+  });
+
   it("stays above a Bilt wallet whose rent points unlock with everyday spending", () => {
     // Persona P163: $2,000 rent, $500 everything else, all on Bilt Blue.
     const p = { ...base, wants: "travel", spend: { ...zero, rent: 2000, other: 500 }, cardsHeld: ["bilt-blue"] };

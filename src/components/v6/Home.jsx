@@ -105,6 +105,7 @@ export default function Home({ profile: raw, offers = [], onOpenCard, onGo, onSe
                         {r.split.map((x, i) => `${i ? "then " : ""}${cardDisplayName(BY_ID[x.cardId])} at ${x.pct}%${r.split.length > 1 ? ` on ${i ? "the next" : "the first"} ${money(x.dollars)}` : ""}`).join(", ")}
                       </li>
                     ))}
+                    {ceiling.biltExtra > 0 && <li className="t-caption" data-testid="home-ceiling-bilt"><span>Bilt Cash and rent points</span> up to {money(ceiling.biltExtra)} a year</li>}
                   </ul>
                 </details>
               )}

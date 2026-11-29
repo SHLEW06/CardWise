@@ -24,6 +24,7 @@ import { exactAllocate } from "./exactAllocate.js";
    Custom Cash + Cash+ plan: 1,126 routings, 337 distinct). The key is the
    LP's exact inputs, so a hit returns exactly what a fresh solve would. */
 const ROUTE_MEMO = new Map();
+const ROUTE_MEMO_MAX = 3000;   // ~5 KB a key: about 15 MB at most (20,000 grew a phone-sized heap by ~100 MB)
 import {
   UNCAPPED_FREE_NIGHT_POINTS, LOUNGE_VISIT_VALUE, LOUNGE_INTEREST, LOUNGE_RETAIL_CAP, AIRLINE_LOUNGES,
   BAG_FEE, SPLIT_MIN_NIGHTS, PROTECTIONS,
@@ -315,7 +316,7 @@ export function allocateSpend(cards, profile, opts = {}) {
   const eligible = lanes.filter((l) => opts.optimistic || !(l.bucket === "rent" && cards.find(c => c.id === l.cardId)?.pointCurrency === "bilt"));
   const memoKey = JSON.stringify([eligible.map((l) => [l.cardId, l.bucket, l.pct, l.rate, l.cashBonus, !!l.rotating, l.pools.map((p) => [p.id, p.cap]), l.exclusive, l.option, l.distinct]), left]);
   let sol = ROUTE_MEMO.get(memoKey);
-  if (!sol) { sol = exactAllocate(eligible, left); if (ROUTE_MEMO.size > 20000) ROUTE_MEMO.clear(); ROUTE_MEMO.set(memoKey, sol); }
+  if (!sol) { sol = exactAllocate(eligible, left); if (ROUTE_MEMO.size >= ROUTE_MEMO_MAX) ROUTE_MEMO.clear(); ROUTE_MEMO.set(memoKey, sol); }
   const ordered = [...sol.rows].sort((a, b) => b.lane.pct - a.lane.pct || (a.lane.cardId < b.lane.cardId ? -1 : 1));
   for (const { lane: l, dollars: room, value } of ordered) {
     left[l.bucket] -= room;

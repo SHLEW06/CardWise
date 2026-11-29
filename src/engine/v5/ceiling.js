@@ -41,11 +41,29 @@ export function multiplierCeiling(rawProfile, catalog = CARDS) {
     return { bucket, spend: Math.round(dollars), cardId: parts[0]?.cardId ?? null, value,
       split: parts.map((r) => ({ cardId: r.cardId, dollars: Math.round(r.dollars), pct: +r.pct.toFixed(2) })) };
   });
-  const total = all.total;
+  /* Bilt extras the joint run can't see. Bilt Cash (4% back on everyday
+     spending on a Bilt card, up to what the person says they'll use) is
+     earned on spending the joint run sends to better cards, and under a cash
+     goal Bilt points are worth 0, so the run never routes to Bilt at all.
+     Any real wallet's Bilt Cash is at most the stated yearly use, and a
+     small rent earns the 250-point monthly minimum, so add what the run
+     hasn't counted of each. */
+  const bilts = pool.filter((c) => c.pointCurrency === "bilt");
+  const laneTotal = Object.values(all.byBucket).flat().reduce((t, r) => t + r.value, 0);
+  let biltExtra = 0;
+  if (bilts.length) {
+    const cashCounted = Math.max(0, all.total - laneTotal);
+    biltExtra += Math.max(0, (profile.biltCashAnnualUse || 0) - cashCounted);
+    if (spend.rent > 0) {
+      const rentCounted = (all.byBucket.rent || []).filter((r) => bilts.some((c) => c.id === r.cardId)).reduce((t, r) => t + r.value, 0);
+      biltExtra += Math.max(0, Math.max(...bilts.map((c) => (250 * 12 * (cpp[c.id] || 0)) / 100)) - rentCounted);
+    }
+  }
+  const total = all.total + biltExtra;
   const bilt = pool.some((c) => c.pointCurrency === "bilt" && (all.perCard[c.id]?.dollars || 0) > 0)
     ? pool.find((c) => c.pointCurrency === "bilt" && (all.perCard[c.id]?.dollars || 0) > 0).id : null;
   return {
-    total: Math.round(total), biltCardId: bilt,
+    total: Math.round(total), biltCardId: bilt, biltExtra: Math.round(biltExtra),
     rows: rows.map((r) => ({ ...r, value: Math.round(r.value), pct: r.spend ? +(100 * r.value / r.spend).toFixed(2) : 0 })),
   };
 }
