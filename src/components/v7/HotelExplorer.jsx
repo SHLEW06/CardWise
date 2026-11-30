@@ -19,8 +19,7 @@ import { buildMarkers } from "../../engine/v5/hotelWorld.js";
 import { programLabel, programInfo, programBadge, PROGRAM_INFO, PROGRAM_MENU_LABEL, PROGRAM_MENU_NOTE } from "../../engine/v5/hotelPrograms.js";
 import { walletValue, benefitsForCard } from "../../engine/v5/methodology.js";
 import "../../styles/v7/hotelDirectory.css";
-import PhotoBand from "./PhotoBand.jsx";
-import { PHOTO_SETS } from "../../data/photos.js";
+import { HotelStayDialog } from "../champagne/HotelStay.jsx";
 
 const money = (n) => `$${Math.round(n).toLocaleString("en-US")}`;
 const HOTEL_ATTRIBUTION = ["List via AwardHelper (awardhelper.com)", "Edit list via edithotelsearch.com", "Geocoding © OpenStreetMap contributors (Nominatim, ODbL)"];
@@ -163,7 +162,7 @@ function RowThumb({ photo }) {
   return <span className="hdir-thumb is-empty" aria-hidden="true"><Building2 size={18} /></span>;
 }
 
-const DirectoryRows = memo(function DirectoryRows({ rows, photos }) {
+const DirectoryRows = memo(function DirectoryRows({ rows, photos, onOpen }) {
   const [shown, setShown] = useState(60);
   useEffect(() => setShown(60), [rows]);
   return (
@@ -175,7 +174,7 @@ const DirectoryRows = memo(function DirectoryRows({ rows, photos }) {
           <li key={h.id} className="hdir-row" data-testid={`dir-${h.id}`}>
             <RowThumb photo={ph} />
             <div className="hdir-body">
-              <p className="hotel-name"><strong>{h.name}</strong>{h.brand && h.brand !== "Independent" && h.brand !== "Other brands" ? <span className="t-caption"> · {h.brand}</span> : null}</p>
+              <p className="hotel-name"><button type="button" className="hdir-open" onClick={() => onOpen?.({ ...h, photo: ph || null })} aria-label={`${h.name}: price a stay`}><strong>{h.name}</strong></button>{h.brand && h.brand !== "Independent" && h.brand !== "Other brands" ? <span className="t-caption"> · {h.brand}</span> : null}</p>
               <p className="t-caption"><MapPin size={12} aria-hidden="true" /> {[h.city, h.country].filter(Boolean).join(", ")}{h.precision === "city" ? " · position approximate" : !h.precision ? " · not on the map" : ""}</p>
               <div className="hdir-progs">
                 {h.programs.map((p) => (
@@ -196,7 +195,8 @@ const DirectoryRows = memo(function DirectoryRows({ rows, photos }) {
 });
 
 /** Every hotel in the three card programs: facts only (name, place, program, position, brand) plus a free-licensed photo where one exists. */
-function ProgramDirectory() {
+function ProgramDirectory({ profile }) {
+  const [openHotel, setOpenHotel] = useState(null);
   const [data, setData] = useState(null), [failed, setFailed] = useState(false), [photos, setPhotos] = useState(NO_PHOTOS);
   const [q, setQ] = useState(""), [progs, setProgs] = useState([]), [multi, setMulti] = useState(false), [brand, setBrand] = useState(""), [country, setCountry] = useState(""), [region, setRegion] = useState("");
   const listTop = useRef(null);
@@ -281,7 +281,8 @@ function ProgramDirectory() {
         testId="directory-map" ariaLabel="Map of every hotel in The Edit, Fine Hotels + Resorts and The Hotel Collection"
         onShowCity={onShowCity} onPickHotel={onPickHotel} photoOf={photoOf} />
       <ul className="rows hdir-rows" aria-label="Directory hotels" ref={listTop}>
-        <DirectoryRows rows={rows} photos={photos} />
+        <DirectoryRows rows={rows} photos={photos} onOpen={setOpenHotel} />
+        {openHotel && <HotelStayDialog hotel={openHotel} profile={profile} onClose={() => setOpenHotel(null)} />}
       </ul>
     </div>
   );
@@ -385,10 +386,9 @@ function LegacyHotelExplorer({ profile: raw, onSaveProfile, filter = null, onBro
         <p className="t-caption">Each card's hotel credit only works at hotels in its own program: The Edit for the Sapphire Reserve, and Fine Hotels + Resorts or The Hotel Collection for the Platinum. This is every hotel in those three programs.</p>
       </header>
       <CreditCards profile={profile} />
-      <PhotoBand ids={PHOTO_SETS.hotels} variant="mosaic" eyebrow="Where these credits take you" title="Pools, coastlines and mountain lodges" note="The Edit, Fine Hotels + Resorts and The Hotel Collection reach resorts like these." testId="hotels-photo-band" />
       <section className="hdir-section" aria-labelledby="hdir-title">
         <h2 className="t-h2" id="hdir-title">Every hotel in the three programs</h2>
-        <ProgramDirectory />
+        <ProgramDirectory profile={raw} />
       </section>
       <section ref={researchRef} className="hotels-research" aria-labelledby="hres-title">
         <h2 className="t-h2" id="hres-title">Research hotels with dated prices</h2>

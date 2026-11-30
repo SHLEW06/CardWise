@@ -26,9 +26,13 @@ export function barOutcomes(rawProfile) {
   /* Simplest first, as the sentence reads: "Simpler … · A few … · Max …". */
   return [...NEW_CARD_THRESHOLDS].reverse().map((o) => {
     const plan = buildPlan({ ...p, newCardThreshold: o.value }, { followUps: false, summaryOnly: true });
-    return { ...o, cards: plan.wallet.length, net: plan.best.value.net };
+    return { ...o, cards: plan.wallet.length, net: plan.best.value.net, wallet: [...plan.wallet].sort().join(",") };
   });
 }
+
+/** True when every option recommends the same wallet. */
+export const sameForAll = (rows) => rows.length > 0 && rows.every((r) => r.wallet === rows[0].wallet);
+export const BAR_NOTE = "Each option is a bar: a new card has to add more than this a year after its fee. It doesn't cap how many cards you hold.";
 
 export const outcomesText = (rows) => rows.map((r) => `${r.short}: ${r.cards} card${r.cards === 1 ? "" : "s"}, ${money(r.net)}`).join(" · ");
 
@@ -42,9 +46,17 @@ export default function CardBarSetting({ profile, onChange }) {
     const t = setTimeout(() => { try { if (!off) setRows(barOutcomes(p)); } catch { /* leave the line out */ } }, 0);
     return () => { off = true; clearTimeout(t); };
   }, [profile]);
+  if (rows && sameForAll(rows)) {
+    return (
+      <div className="card-bar" data-testid="home-card-bar">
+        <p className="t-caption" data-testid="home-card-bar-same">How many cards to manage: all three give you the same {rows[0].cards} card{rows[0].cards === 1 ? "" : "s"}.</p>
+      </div>
+    );
+  }
   return (
     <div className="card-bar" data-testid="home-card-bar">
       <p className="t-eyebrow" id="home-card-bar-q">How many cards are you willing to manage?</p>
+      <p className="t-caption">{BAR_NOTE}</p>
       <CardBarChoice id="home-card-bar-choice" value={p.newCardThreshold} onChange={(v) => onChange?.({ ...profile, newCardThreshold: v, assumedFields: (p.assumedFields || []).filter((k) => k !== "newCardThreshold") })} subs={false} />
       {rows && <p className="t-caption card-bar-outcomes" data-testid="home-card-bar-outcomes">{outcomesText(rows)} a year after fees.</p>}
     </div>

@@ -6,7 +6,7 @@
 
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)](https://react.dev)
 [![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)](https://vitejs.dev)
-[![Vitest](https://img.shields.io/badge/Vitest-2%2C153%20tests%20passing-6E9F18?logo=vitest&logoColor=white)](#testing)
+[![Vitest](https://img.shields.io/badge/Vitest-2%2C160%20tests%20passing-6E9F18?logo=vitest&logoColor=white)](#testing)
 [![Firebase Hosting](https://img.shields.io/badge/Firebase-Hosting-FFCA28?logo=firebase&logoColor=black)](https://credit-card-optimizer-19762.web.app)
 [![Held-out simulation](https://img.shields.io/badge/held--out%20simulation-5%2C000%20people%2C%200%20safety%20violations-2ea44f)](#simulations-and-validation)
 [![Math audit](https://img.shields.io/badge/math%20audit-412%20plans%2C%200%20mismatches-2ea44f)](#simulations-and-validation)
@@ -47,7 +47,7 @@ The whole site is open on the first visit, so you can look around before answeri
     <td width="50%" valign="top"><img src="docs/assets/readme/home-next-move.webp" alt="Your next move: Get the Bilt Palladium, +$276 a year, beside the best card for each category" /><br /><b>Your next move.</b> One card, one gain number, the reason from its biggest category and the math behind it. Beside it, the best card for every category, with a note wherever a cap cuts a card off.</td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/assets/readme/hotels.webp" alt="Hotels: beach, resort and city stays with a stay calculator" /><br /><b>Hotels.</b> Pick a stay, the nights and a nightly price. See what the best hotel card on the market earns against your best card, booked direct.</td>
+    <td valign="top"><img src="docs/assets/readme/hotels.webp" alt="Hotels: the directory of The Edit, Fine Hotels + Resorts and The Hotel Collection" /><br /><b>Hotels.</b> Every hotel in The Edit, Fine Hotels + Resorts and The Hotel Collection. Open one to price a stay: its dated price (never an estimate), nights, rewards on the best card and on yours, the program credit if you hold the card, and the cost after.</td>
     <td valign="top"><img src="docs/assets/readme/wallet-lab.webp" alt="Wallet Lab showing each card with its earning, credits and fees" /><br /><b>Wallet Lab.</b> Add or drop a card and every number moves. Which card to use where, and what to cancel or downgrade.</td>
   </tr>
   <tr>
@@ -59,12 +59,12 @@ The whole site is open on the first visit, so you can look around before answeri
     <td valign="top"><img src="docs/assets/readme/checkout.webp" alt="Checkout: best card for a Starbucks purchase" /><br /><b>Checkout.</b> Which card to use for a purchase right now, plus the best card you don't have. <b>Offers</b> sits in the same tab.</td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/assets/readme/hotels-map.webp" alt="Luxury hotel directory with The Edit, Fine Hotels + Resorts and The Hotel Collection" /><br /><b>Luxury hotels.</b> Where The Edit, Fine Hotels + Resorts and The Hotel Collection credits apply, with a map.</td>
+    <td valign="top"><img src="docs/assets/readme/hotels-map.webp" alt="Luxury hotel directory with The Edit, Fine Hotels + Resorts and The Hotel Collection" /><br /><b>Hotel map.</b> Where The Edit, Fine Hotels + Resorts and The Hotel Collection credits apply.</td>
     <td valign="top"><img src="docs/assets/readme/home.webp" alt="Home with Yearly and Monthly toggle and the share of your best wallet" /><br /><b>Home.</b> What your cards pay you, in a year or a month, and how close you are to your best wallet.</td>
   </tr>
 </table>
 
-Five tabs: **Home**, **Checkout** (with Offers), **Wallet Lab** (with Explore), **Luxury hotels** and **Strategies**, plus **Profile** behind the avatar.
+Five tabs: **Home**, **Checkout** (with Offers), **Wallet Lab** (with Explore), **Hotels** and **Strategies**, plus **Profile** behind the avatar.
 
 <p align="center">
   <img src="docs/assets/readme/wallet-lab-add-card.gif" alt="Animated: adding a Sapphire Preferred beside a Freedom Unlimited in Wallet Lab" width="640" /><br />
@@ -158,7 +158,7 @@ Two premium cards carry hotel credits that only work at specific programs. CardW
 | Chase Sapphire Reserve | **$250** Select Hotels credit (2026 only) | Select Hotels | Prepaid, 2+ nights, ends 2026-12-31 |
 | Amex Platinum | **$600** Lodging Credit | Fine Hotels + Resorts, The Hotel Collection, prepaid Airbnb Luxe via Amex Travel | $300 January–June and $300 July–December. The Hotel Collection and Airbnb Luxe need 2+ nights; Fine Hotels + Resorts needs 2+ nights from 2027-01-01. |
 
-A credit is worth what it saves you, not its face value: a $300 credit at a $500-a-night hotel is not worth $300 to someone who usually pays $200. The **Luxury hotels** tab lists each program's properties (names, cities and map positions only); mark one "I'd stay here", "Too expensive" or "Not my style" and the credits re-value.
+A credit is worth what it saves you, not its face value: a $300 credit at a $500-a-night hotel is not worth $300 to someone who usually pays $200. The **Hotels** tab lists each program's properties (names, cities and map positions only); mark one "I'd stay here", "Too expensive" or "Not my style" and the credits re-value.
 
 ## Simulations and validation
 
@@ -166,7 +166,7 @@ Each result below is reproducible from the repository.
 
 | Check | Population | Result |
 | --- | --- | --- |
-| Test suite | 140 files | **2,153 tests passing** |
+| Test suite | 140 files | **2,160 tests passing** |
 | Math audit | 412 plans recomputed from their parts | **0 mismatches** across 2,773 earning rows and 780 strategy valuations |
 | Training personas | 200 hand-written profiles, 200 known-answer replays and 12 balance carriers | Every changed plan documented |
 | Held-out population | **5,000** synthetic people drawn from U.S. distributions | **0** violations on all 8 safety checks |
@@ -292,7 +292,7 @@ The **Champagne** design: a warm charcoal ground, ivory type and one champagne a
 | **Motion** | 150 ms opacity and transform only, and none at all under "reduce motion" |
 | **Access** | Real buttons and labels, `aria-expanded` / `aria-pressed`, 44 px touch targets, a 2 px focus ring, text contrast of at least 4.5:1 |
 
-Photos are from Pexels, cropped to 3:2 and served as WebP at 600 and 1200 px ([credits](public/images/CREDITS.md)). Card art is never shown wider than its natural size ([images still to replace](docs/card-art-todo.md)).
+Category thumbnails are Pexels photos ([credits](public/images/CREDITS.md)); hotels are only ever shown with their own photo. Card art is never shown wider than its natural size ([images still to replace](docs/card-art-todo.md)).
 
 ## Architecture
 
@@ -336,9 +336,9 @@ Card terms come from each issuer's own pages; every credit records the page it w
 | Airline routes | US DOT BTS T-100 Segment, 2025-09 to 2026-08, public domain | Airline inference from your airport |
 | Store brands | [name-suggestion-index](https://github.com/osmlab/name-suggestion-index), BSD-3-Clause | Checkout search |
 | Nearby stores, geocoding | OpenStreetMap contributors (Overpass and Nominatim), ODbL | Checkout "Near me", hotel map |
-| Hotel program lists | AwardHelper and edithotelsearch.com, **facts only** | Luxury hotels |
+| Hotel program lists | AwardHelper and edithotelsearch.com, **facts only** | Hotels |
 | Premium hotel nightly rates | nextcard city guides (dated snapshots, 10 cities) | Valuing hotel credits |
-| Photographs | [Pexels](public/images/CREDITS.md) (stays, spending categories); Wikimedia Commons (five property photos, credited in the app) | Home, Hotels |
+| Photographs | [Pexels](public/images/CREDITS.md) (spending-category thumbnails only); Wikimedia Commons (hotel photos, credited beside each hotel) | Home, Hotels |
 | Fonts | Inter Tight via @fontsource (SIL OFL 1.1) | Self-hosted |
 | Card images | Issuers' artwork, to identify each card in this non-commercial project | Profile can switch to CardWise's own designed faces |
 
@@ -407,7 +407,7 @@ Deploy: `npm run deploy` (build, secret scan, `firebase deploy`).
 ## Testing
 
 ```bash
-npm test                  # 140 files, 2,153 tests: engine, UI and the 200-persona regressions
+npm test                  # 140 files, 2,160 tests: engine, UI and the 200-persona regressions
 npm run test:extension    # Chrome extension
 npm run test:connector    # connector, incl. a full login, sync and add flow against a mock bank
 npm run audit:math        # 412 plans recomputed from their parts, 0 mismatches

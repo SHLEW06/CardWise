@@ -14,12 +14,10 @@ import { ArrowRight, MapPin } from "lucide-react";
 import CardStack from "./CardStack.jsx";
 import NextMovePanel from "./NextMovePanel.jsx";
 import CategoryList from "./CategoryList.jsx";
-import HotelStays from "./HotelStays.jsx";
+import { FeaturedHotels } from "./HotelStay.jsx";
 import { usePeriod, PeriodToggle } from "./period.jsx";
-import PlanAdvice from "../v6/PlanAdvice.jsx";
 import { useNearYou } from "./useNearYou.js";
 import { buildPlan } from "../../engine/v5/plan.js";
-import { multiplierCeiling } from "../../engine/v5/ceiling.js";
 import { normalizeProfile } from "../../engine/profileDefaults.js";
 import { formatAmount, money, PERIODS, CATEGORY_LABEL } from "../../engine/v5/homeModel.js";
 import { formatPctBack } from "../../engine/v5/valuation.js";
@@ -65,24 +63,6 @@ function Hero({ plan, held, period, setPeriod, onSetup, onFullSurvey }) {
   );
 }
 
-function Ceiling({ profile, rewards, period }) {
-  const ceiling = useMemo(() => { try { return multiplierCeiling(profile); } catch { return null; } }, [profile]);
-  if (!(ceiling?.total > 0)) return null;
-  const per = PERIODS[period].per;
-  return (
-    <details className="ch-panel" data-testid="home-ceiling">
-      <summary className="ch-text">Most your spending could earn in rewards: <span className="num">{formatAmount(ceiling.total, period)}</span> {per}{rewards != null ? <>. Your cards earn <span className="num">{formatAmount(rewards, period)}</span> of it ({Math.min(100, Math.round((100 * rewards) / ceiling.total))}%).</> : "."}</summary>
-      <p className="ch-faint" data-testid="home-ceiling-note">That's if you held every card you're eligible for, each category on its best card. Fees, benefits and sign-up bonuses are left out, so it's a reference line, not a target.</p>
-      <ul className="ch-steps" data-testid="home-ceiling-list">
-        {ceiling.rows.filter((r) => r.split?.length).map((r) => (
-          <li key={r.bucket}>{CATEGORY_LABEL[r.bucket] || r.bucket}: {r.split.map((x, i) => `${i ? "then " : ""}${cardDisplayName(BY_ID[x.cardId])} at ${x.pct}%${r.split.length > 1 ? ` on ${i ? "the next" : "the first"} ${money(x.dollars)}` : ""}`).join(", ")}</li>
-        ))}
-        {ceiling.biltExtra > 0 && <li data-testid="home-ceiling-bilt">Bilt Cash and rent points: up to {money(ceiling.biltExtra)} a year</li>}
-      </ul>
-    </details>
-  );
-}
-
 export default function ChampagneHome({ profile: raw, offers = [], onOpenCard, onGo, onSetup, onFullSurvey, onProfileChange }) {
   const profile = useMemo(() => normalizeProfile(raw), [raw]);
   const plan = useMemo(() => buildPlan(raw), [raw]);
@@ -107,11 +87,21 @@ export default function ChampagneHome({ profile: raw, offers = [], onOpenCard, o
           <CategoryList plan={plan} period={period} />
         </div>
         <div className="ch-row ch-row-hotels">
-          <HotelStays profile={raw} />
+          <FeaturedHotels profile={raw} onOpenHotels={() => onGo?.("hotels")} />
         </div>
         <div className="ch-more">
-          <div className="ch-panel"><PlanAdvice plan={plan} onEdit={onSetup} hideFirstAction /></div>
-          <Ceiling profile={profile} rewards={rewards} period={period} />
+          {plan.deposit && (
+            <div className="ch-panel" data-testid="deposit-resolution">
+              <p className="ch-text">{plan.deposit.question}</p>
+              <p className="ch-muted">{plan.deposit.bestNoDeposit ? `Best eligible no-deposit option: ${plan.deposit.bestNoDeposit.name} · ${money(plan.deposit.bestNoDeposit.net)} a year after fees.` : plan.deposit.reason}</p>
+            </div>
+          )}
+          {(plan.assumptions.length > 0 || plan.followUps?.length > 0) && (
+            <p className="ch-muted" data-testid="home-plan-link">
+              Your plan rests on {plan.assumptions.length} assumption{plan.assumptions.length === 1 ? "" : "s"}{plan.followUps?.length ? ` and ${plan.followUps.length} unanswered question${plan.followUps.length === 1 ? "" : "s"}` : ""}.{" "}
+              <button type="button" className="ch-link" onClick={() => onGo?.("lab")}>Review them in Wallet Lab</button>
+            </p>
+          )}
           {top.length > 0 && (
             <section className="ch-panel" aria-label="Offers to add">
               <div className="ch-hotels-head"><h2 className="ch-label">Offers to add</h2><button type="button" className="ch-link" onClick={() => onGo?.("offers")}>All offers</button></div>

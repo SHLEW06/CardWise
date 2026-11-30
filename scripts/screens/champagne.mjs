@@ -51,18 +51,29 @@ async function shoot(page, name) {
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/${name}.png` });
   /* load the lazy images below the fold before the full-page shot */
-  await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); } window.scrollTo(0, 0); });
-  await page.waitForTimeout(800);
+  await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 300) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 300)); } window.scrollTo(0, 0); });
+  /* wait until every image has loaded (or failed and been replaced) */
+  await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 60000, polling: 500 }).catch(async () => console.log("still loading:", await page.evaluate(() => [...document.images].filter((i) => !i.complete).map((i) => i.alt || i.src).slice(0, 5))));
+  await page.waitForTimeout(600);
   await page.screenshot({ path: `${out}/${name}-full.png`, fullPage: true });
   console.log("wrote", `${name}.png`, `${name}-full.png`);
 }
 for (const [w, h] of [[390, 844], [1440, 900]]) {
   const page = await open(w, h);
   await shoot(page, `home-${w}x${h}`);
-  await page.getByRole("button", { name: "Luxury hotels", exact: true }).filter({ visible: true }).first().click();
+  await page.getByRole("button", { name: "Hotels", exact: true }).filter({ visible: true }).first().click();
   await page.getByTestId("champagne-hotels").waitFor();
   await page.waitForTimeout(1500);
   await shoot(page, `hotels-${w}x${h}`);
+  /* one hotel's stay calculator, opened from Home's row 3 */
+  await page.getByRole("button", { name: "Home", exact: true }).filter({ visible: true }).first().click();
+  await page.getByTestId("featured-hotels").scrollIntoViewIfNeeded();
+  await page.getByTestId("featured-hotels").getByRole("button").nth(1).click();
+  await page.getByTestId("hotel-dialog").waitFor();
+  await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 30000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${out}/hotel-stay-${w}x${h}.png` });
+  console.log("wrote", `hotel-stay-${w}x${h}.png`);
   await page.context().close();
 }
 await browser.close();

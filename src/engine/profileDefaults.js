@@ -94,9 +94,9 @@ export const DEFAULT_NEW_CARD_COMFORT = 3;
    year before it's worth carrying ($ a year, per card). It replaces the old
    fixed $25 per card + $75 application cost. A skipped answer is "A few". */
 export const NEW_CARD_THRESHOLDS = Object.freeze([
-  { key: "max", value: 0, label: "As many as pay off", short: "Max", sub: "Any card that adds money after its fee." },
-  { key: "few", value: 25, label: "A few", short: "A few", sub: "A card has to add more than $25 a year." },
-  { key: "simple", value: 75, label: "Keep it simple", short: "Simpler", sub: "A card has to add more than $75 a year." },
+  { key: "max", value: 0, name: "As many as pay off", label: "As many as pay off ($0 bar)", short: "Max", sub: "Any card that adds money after its fee." },
+  { key: "few", value: 25, name: "A few", label: "A few ($25 bar)", short: "A few", sub: "A card has to add more than $25 a year." },
+  { key: "simple", value: 75, name: "Keep it simple", label: "Keep it simple ($75 bar)", short: "Simpler", sub: "A card has to add more than $75 a year." },
 ]);
 export const DEFAULT_NEW_CARD_THRESHOLD = 25;
 export const thresholdOption = (value) => NEW_CARD_THRESHOLDS.find((o) => o.value === value) || NEW_CARD_THRESHOLDS[1];

@@ -44,7 +44,7 @@ export function answerSummaries(p) {
       return rows.length ? rows.join(" · ") : "None picked";
     })() },
     { step: "fee", title: "Memberships", value: p.memberships.length ? p.memberships.join(", ") : "None" },
-    { step: "manage", title: "Cards to manage", value: `${thresholdOption(p.newCardThreshold).label}${p.newCardThreshold ? ` — a card has to add more than $${p.newCardThreshold} a year` : " — any card that pays off"}` },
+    { step: "manage", title: "Cards to manage", value: `${thresholdOption(p.newCardThreshold).name}${p.newCardThreshold ? ` — a card has to add more than $${p.newCardThreshold} a year` : " — any card that pays off"}` },
     { step: "credit", title: "Credit", value: `${p.credit.score ? `About ${p.credit.score}` : "Score not given"} · ${p.credit.newCards24mo} new cards in 2 years` },
   ];
 }

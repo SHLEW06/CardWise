@@ -12,7 +12,7 @@ export const DESTINATIONS = [
   { id: "home", label: "Home", icon: Home, backdrop: "home" },
   { id: "checkout", label: "Checkout", icon: ShoppingBag, backdrop: "checkout" },
   { id: "lab", label: "Wallet Lab", icon: FlaskConical, backdrop: "lab" },
-  { id: "hotels", label: "Luxury hotels", short: "Hotels", title: "Luxury hotels where premium cards add perks: The Edit (Chase Sapphire Reserve), Fine Hotels + Resorts and The Hotel Collection (Amex Platinum)", icon: BedDouble, backdrop: "explore" },
+  { id: "hotels", label: "Hotels", title: "Luxury hotels where premium cards add perks: The Edit (Chase Sapphire Reserve), Fine Hotels + Resorts and The Hotel Collection (Amex Platinum)", icon: BedDouble, backdrop: "explore" },
   { id: "strategies", label: "Strategies", icon: Layers, backdrop: "lab" },
 ];
 /* Pages that sit inside a tab: { id: { parent, backdrop } }. */

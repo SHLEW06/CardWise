@@ -28,7 +28,7 @@ for (const persona of personas) it(`${persona.id}: ${persona.label}`, () => {
   expect({ first: p.nextMove?.cardId || null, wallet: p.wallet, net: p.best.value.net }).toMatchSnapshot();
 }, 30000);
 it("recommendation screens cannot invoke independent optimizers or scores", () => {
-  for (const path of ["v5/survey/Survey.jsx", "v6/Home.jsx", "champagne/Home.jsx", "champagne/NextMovePanel.jsx", "champagne/CategoryList.jsx", "champagne/HotelStays.jsx", "v6/lab/WalletLab.jsx"]) {
+  for (const path of ["v5/survey/Survey.jsx", "v6/Home.jsx", "champagne/Home.jsx", "champagne/NextMovePanel.jsx", "champagne/CategoryList.jsx", "champagne/HotelStay.jsx", "v6/lab/WalletLab.jsx"]) {
     const source = readFileSync(new URL(`../components/${path}`, import.meta.url), "utf8");
     expect(source).not.toMatch(/\b(?:optimalWallet|optimizeWallet|walletScore)\s*\(/);
   }

@@ -69,7 +69,7 @@ export default function Welcome({ onStart, onGo, onOpenCard, onQuickDone, onRefi
         <div className="welcome-actions">
           <button className="btn btn-quiet" onClick={() => onGo("explore")}><Compass size={16} aria-hidden="true" /> Browse cards</button>
           <SimulateCta testId="welcome-simulate" onClick={() => onGo("lab")} />
-          <button className="btn btn-quiet" onClick={() => onGo("hotels")}><BedDouble size={16} aria-hidden="true" /> Luxury hotels</button>
+          <button className="btn btn-quiet" onClick={() => onGo("hotels")}><BedDouble size={16} aria-hidden="true" /> Hotels</button>
         </div>
       </section>
 

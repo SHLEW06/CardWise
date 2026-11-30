@@ -37,16 +37,19 @@ export function filterStays(hotels,{query="",programs=[],country="",maxPrice=Inf
     &&(!savedOnly||marks[h.id]==="stay")&&(!heldOnly||profile&&h.programs.some(p=>programAccess(p,profile).held.length)))
     .sort((a,b)=>sort==="name"?a.name.localeCompare(b.name):sort==="photos"?(Number(Boolean(b.photo))-Number(Boolean(a.photo))||(a.averageNightly??Infinity)-(b.averageNightly??Infinity)):(a.averageNightly??Infinity)-(b.averageNightly??Infinity)||a.name.localeCompare(b.name));
 }
+/** The program credits this stay can use from cards the person holds, best
+ *  first: { cardId, program, credit (one stay's chunk), minNights }. */
+export function heldHotelCredits(hotel,profile,{nights=2,checkin=new Date().toISOString().slice(0,10)}={}) {
+ return hotel.programs.flatMap(program=>profile.cardsHeld.flatMap(id=>(BY_ID[id]?.credits||[])
+  .filter(c=>c.hotelProgram?.programs?.includes(program)&&!c.hotelProgram.onProperty&&!c.unverified&&(!c.endsAt||c.endsAt>=checkin)&&(!c.endsOn||c.endsOn>=checkin))
+  .map(c=>({cardId:id,program,credit:c.hotelProgram.chunk,minNights:minimumNights(c.hotelProgram,program,new Date(checkin+"T12:00:00Z"))}))))
+  .filter(c=>nights>=c.minNights).sort((a,b)=>b.credit-a.credit);
+}
 export function estimateStay(hotel,profile,{nights=2,checkin=new Date().toISOString().slice(0,10)}={}) {
  const canonical = creditHotel(hotel);
  let priceLabel = "Workbook public-rate estimate · collected Nov 24, 2026 · markup/taxes added";
  let programNightly=hotel.averageNightly==null?null:programPrice({rate:hotel.averageNightly,basis:"estimate"},profile.travel).rate;
-
- const credits=hotel.programs.flatMap(program=>profile.cardsHeld.flatMap(id=>(BY_ID[id]?.credits||[])
-  .filter(c=>c.hotelProgram?.programs?.includes(program)&&!c.hotelProgram.onProperty&&!c.unverified&&(!c.endsAt||c.endsAt>=checkin)&&(!c.endsOn||c.endsOn>=checkin))
-  .map(c=>({cardId:id,program,credit:c.hotelProgram.chunk,minNights:minimumNights(c.hotelProgram,program,new Date(checkin+"T12:00:00Z"))}))))
-  .filter(c=>nights>=c.minNights).sort((a,b)=>b.credit-a.credit);
- const best=credits[0];
+ const best=heldHotelCredits(hotel,profile,{nights,checkin})[0];
  if(canonical && best && canonical.programs.includes(best.program)) {
    const price = programPrice(realisticRate(canonical,best.program,profile),profile.travel);
    programNightly = price.rate;

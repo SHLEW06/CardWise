@@ -20,7 +20,7 @@ describe("Home", () => {
     expect(screen.getByRole("progressbar", { name: "Share of your best wallet" })).toBeInTheDocument();
     expect(screen.getByTestId("home-best")).toHaveTextContent(/^Best wallet for you: −?\$[\d,]+ a year$/);   // signed (the old Home dropped the minus)
     expect(screen.queryByText(/fee budget/i)).toBeNull();
-    expect(container.querySelectorAll("[data-testid='card-stack'] li")).toHaveLength(2);   // the person's own cards
+    expect(container.querySelectorAll("[data-testid='card-stack'] button")).toHaveLength(2);   // the person's own cards, front and back
   });
   it("one next move with its $ impact (a non-traveler with a Platinum: switch or cancel it)", () => {
     const m = nextMove(P);

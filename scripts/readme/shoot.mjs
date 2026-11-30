@@ -119,7 +119,7 @@ if (only !== "hotels") {
 // Hotels last (may be re-shot: --only=hotels)
 {
   const page = await open(1440, 900, true);
-  await tab(page, "Luxury hotels");
+  await tab(page, "Hotels");
   await page.waitForTimeout(1500);
   await shot(page, "hotels");
   /* the luxury hotel directory below the stays */
@@ -128,7 +128,7 @@ if (only !== "hotels") {
   await shot(page, "hotels-map");
   await page.close();
   const m = await open(390, 844, true);
-  await m.getByRole("button", { name: "Luxury hotels", exact: true }).filter({ visible: true }).first().click();
+  await m.getByRole("button", { name: "Hotels", exact: true }).filter({ visible: true }).first().click();
   await m.waitForTimeout(1500);
   await shot(m, "hotels-phone");
   await m.close();

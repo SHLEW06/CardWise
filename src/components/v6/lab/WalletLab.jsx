@@ -25,6 +25,7 @@ import { normalizeProfile } from "../../../engine/profileDefaults.js";
 import { slotsFor, sampleWallets } from "../../../engine/v5/methodology.js";
 import { buildPlan } from "../../../engine/v5/plan.js";
 import PlanAdvice from "../PlanAdvice.jsx";
+import Ceiling from "../../champagne/Ceiling.jsx";
 import { FeeLimitChip, FeeLimitCost } from "../../v7/FeeLimit.jsx";
 import { WalletChecklist } from "../../v7/BenefitChecklist.jsx";
 import { SpecialtyOptions } from "../../v7/Specialty.jsx";
@@ -137,6 +138,7 @@ export default function WalletLab({ profile: saved, onSaveProfile, onOpenCard, o
         </div>
       </Reveal>
       <aside className="lab-advice" aria-label="What your plan depends on"><PlanAdvice plan={shared} onEdit={onEditAnswers || (() => setDrawer(true))} /></aside>
+      <Ceiling profile={p} rewards={shared.current ? shared.current.net + shared.current.F - shared.current.U : null} />
       </div>
 
       <Reveal i={1} className="panel lab-controls">

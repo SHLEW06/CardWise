@@ -29,7 +29,7 @@ export function barWords(profile) {
 /** Short form for a label: "your $25 bar" / "no minimum". */
 export function barShort(profile) {
   const t = cardBar(profile);
-  return t > 0 ? `your $${t} bar for a new card ("${thresholdOption(t).label}")` : `no minimum ("${thresholdOption(t).label}")`;
+  return t > 0 ? `your $${t} bar for a new card ("${thresholdOption(t).name}")` : `no minimum ("${thresholdOption(t).name}")`;
 }
 /* Each new card uses one of the 5 slots Chase allows in 24 months. Charged
    when the person is under 5/24 and their plan has a Chase card to apply for
@@ -48,7 +48,7 @@ export function applicationHurdle(card, profile, plan = []) {
   const p = profile;
   if (p.cardsHeld.includes(card.id)) return { total: 0, parts: [] };
   const bar = cardBar(p);
-  const parts = bar > 0 ? [{ label: `Your bar for a new card ("${thresholdOption(bar).label}")`, words: `your $${bar} bar for a new card`, value: bar, bar: true }] : [];
+  const parts = bar > 0 ? [{ label: `Your bar for a new card ("${thresholdOption(bar).name}")`, words: `your $${bar} bar for a new card`, value: bar, bar: true }] : [];
   const chaseInPlan = plan.some((id) => /^Chase/.test(BY_ID[id]?.issuer || "") && !p.cardsHeld.includes(id));
   if (p.credit.newCards24mo < 5 && chaseInPlan && !/^Chase/.test(card.issuer || "")) parts.push({ label: "Uses a 5/24 slot you need for a Chase card", words: `$${HURDLE_524_SLOT} because it uses a 5/24 slot you need for a Chase card`, value: HURDLE_524_SLOT });
   if (p.credit.loan === "12-24") parts.push({ label: "Big loan in 12–24 months", words: `$${HURDLE_LOAN_SOON} because you have a big loan coming in 12–24 months`, value: HURDLE_LOAN_SOON });

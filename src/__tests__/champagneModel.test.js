@@ -141,3 +141,39 @@ describe("Hotel stay calculator", () => {
     expect(stayCalc({ nights: 2, nightly: 0, profile: SPENDER }).market.back).toBe(0);
   });
 });
+
+describe("2026-11-30 fix pass", () => {
+  it("rates show as many decimals as the $ beside them needs", async () => {
+    const { pctText, rateText } = await import("../engine/v5/homeModel.js");
+    expect(pctText(2.45, 10800)).toBe("2.45%");       // 2.5% would be $5 off
+    expect(pctText(2, 10800)).toBe("2%");
+    expect(pctText(2.4999, 100)).toBe("2.5%");        // close enough on $100
+    expect(pctText(2.456)).toBe("2.46%");             // no $: up to 2 decimals
+    expect(rateText({ pct: 2.5, cardFeePct: 2.5, dollars: 3000 })).toBe("5% minus the 2.5% card fee");
+  });
+  it("a hotel price is a dated snapshot or nothing, never an estimate", async () => {
+    const { datedNightly } = await import("../engine/v5/homeModel.js");
+    const { HOTEL_PROPERTIES, realisticRate } = await import("../engine/v5/hotelDb.js");
+    let dated = 0, none = 0;
+    for (const h of HOTEL_PROPERTIES) {
+      const d = datedNightly(h, {});
+      const any = h.programs.some((p) => ["saved", "qtg", "seen"].includes(realisticRate(h, p).basis));
+      expect(!!d, h.name).toBe(any);
+      if (d) { dated++; expect(d.label).not.toMatch(/estimate|× 1\.25/i); } else none++;
+    }
+    expect(dated).toBeGreaterThan(0);
+    expect(datedNightly({ name: "A", city: "B", programs: ["fhr"], averageNightly: 412.4 }, {})).toEqual({ nightly: 412, label: "Average before taxes · Nov 24" });
+  });
+  it("a stay: cost after rewards and the held card's program credit", async () => {
+    const { hotelStay } = await import("../engine/v5/homeModel.js");
+    const hotel = { name: "Test", city: "Paris", programs: ["edit"] };
+    const no = hotelStay({ hotel, nights: 2, nightly: 400, profile: { cardsHeld: ["citi-double-cash"] } });
+    expect(no.credit).toBeNull();
+    expect(no.after).toBeCloseTo(800 - no.owned.back, 9);
+    const csr = hotelStay({ hotel, nights: 2, nightly: 400, profile: { cardsHeld: ["citi-double-cash", "csr"] } });
+    expect(csr.credit.cardId).toBe("csr");
+    expect(csr.credit.amount).toBe(Math.min(800, csr.credit.credit));
+    expect(csr.after).toBeCloseTo(800 - Math.max(csr.owned.back, csr.credit.amount + csr.credit.back), 9);
+    expect(hotelStay({ hotel, nights: 1, nightly: 400, profile: { cardsHeld: ["csr"] } }).credit).toBeNull();   // The Edit needs 2+ nights
+  });
+});

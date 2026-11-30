@@ -36,7 +36,7 @@ describe("App", () => {
     localStorage.setItem("cardwise/v5/profile", JSON.stringify({ profile: { cardsHeld: ["amex-gold", "csp"], feeBudget: 500 }, answers: { v: 6 }, completedAt: "2026-11-18T00:00:00Z" }));
     render(<App />);
     await waitFor(() => expect(screen.getAllByRole("navigation", { name: "Main" }).length).toBe(2));
-    for (const t of ["Checkout", "Wallet Lab", "Luxury hotels", "Strategies", "Home"]) {
+    for (const t of ["Checkout", "Wallet Lab", "Hotels", "Strategies", "Home"]) {
       fireEvent.click(screen.getAllByRole("button", { name: t })[0]);
       expect(screen.getByRole("main")).toBeInTheDocument();
     }

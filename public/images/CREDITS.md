@@ -1,22 +1,7 @@
 # Photo credits
 
-All photos are from [Pexels](https://www.pexels.com) under the [Pexels license](https://www.pexels.com/license/) (free to use, no attribution required; credited here anyway).
-Each was cropped to 3:2 and saved as webp at 1200 and 600 px wide (`<name>-1200.webp`, `<name>-600.webp`). None shows a recognizable face or a logo.
-
-## Hotel stays (`images/hotels/`)
-
-Labelled by style only; they are not photos of any hotel CardWise names.
-
-| File | Shown as | Pexels page |
-| --- | --- | --- |
-| `hotels/beach-3155666` | Beach stay | https://www.pexels.com/photo/3155666/ |
-| `hotels/beach-338504` | Beach stay | https://www.pexels.com/photo/338504/ |
-| `hotels/resort-258154` | Resort stay | https://www.pexels.com/photo/258154/ |
-| `hotels/resort-262048` | Resort stay | https://www.pexels.com/photo/262048/ |
-| `hotels/resort-2034335` | Resort stay | https://www.pexels.com/photo/2034335/ |
-| `hotels/city-261102` | City stay | https://www.pexels.com/photo/261102/ |
-| `hotels/city-2869215` | City stay | https://www.pexels.com/photo/2869215/ |
-| `hotels/city-164595` | City stay | https://www.pexels.com/photo/164595/ |
+The spending-category thumbnails are from [Pexels](https://www.pexels.com) under the [Pexels license](https://www.pexels.com/license/) (free to use, no attribution required; credited here anyway).
+Each was cropped to 3:2 and saved as webp at 1200 and 600 px wide (`<name>-1200.webp`, `<name>-600.webp`). None shows a recognizable face or a logo. Hotel photos come from Wikimedia Commons and are credited beside each hotel in the app.
 
 ## Spend categories (`images/categories/`)
 

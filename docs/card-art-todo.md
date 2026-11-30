@@ -1,4 +1,25 @@
-# Card art under 600px wide
+# Card art to replace
+
+## Promo banners
+
+These issuer images carry a promo banner ("No annual fee!", "New offer"), checked by eye 2026-11-30. The Champagne screens show CardWise's designed face for them (`src/data/cardArtIssues.js`) until a clean issuer image replaces each one.
+
+| File | Banner |
+| --- | --- |
+| `amazon-prime.png` | No annual fee |
+| `amazon-visa.png` | No annual fee |
+| `boa-customized.png` | New offer |
+| `boa-unlimited.png` | New offer |
+| `freedom-flex.png` | No annual fee |
+| `freedom-rise.png` | No annual fee |
+| `freedom-unlimited.png` | No annual fee |
+| `marriott-bold.png` | No annual fee |
+| `slate-edge.png` | No annual fee |
+| `united-gateway.png` | No annual fee |
+
+`jetblue.png` and `jetblue-plus.png` are angled product shots rather than flat card faces.
+
+## Under 600px wide
 
 Issuer card images in `public/cards/` narrower than 600px, measured 2026-11-29 (98 of the raster files). The Champagne Home shows card art at most at its natural pixel width and never scales it up, so on a laptop these appear smaller than the 340px stack slot (and on high-density screens, less sharp). Replace each with an issuer image at least 600px wide when one is available, then run `npm run art`.
 

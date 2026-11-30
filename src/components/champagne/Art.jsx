@@ -2,8 +2,10 @@
 import React from "react";
 import CardFace from "../v5/CardFace.jsx";
 import { useCardArtMode } from "../../state/cardArtMode.js";
-import { photoSrcSet } from "../../data/hotelStays.js";
 import { cardDisplayName } from "../../data/cardNames.js";
+import { PROMO_BANNER_ART } from "../../data/cardArtIssues.js";
+
+const photoSrcSet = (base) => `${base}-600.webp 600w, ${base}-1200.webp 1200w`;
 
 /** A 3:2 webp photo with 600/1200 srcset. `base` has no size or extension. */
 export function Photo({ base, alt = "", sizes = "(min-width: 768px) 400px, 80vw", className = "ch-photo", eager = false }) {
@@ -19,7 +21,8 @@ export function Photo({ base, alt = "", sizes = "(min-width: 768px) 400px, 80vw"
 export function CardArt({ card, eager = false }) {
   const mode = useCardArtMode();
   if (!card) return null;
-  const src = mode === "issuer" ? card.image?.localImage : null;
+  /* promo-bannered issuer images ("No annual fee!") use the clean designed face */
+  const src = mode === "issuer" && !PROMO_BANNER_ART.has(card.id) ? card.image?.localImage : null;
   if (src) {
     return (
       <span className="ch-art is-photo">
@@ -27,5 +30,5 @@ export function CardArt({ card, eager = false }) {
       </span>
     );
   }
-  return <span className="ch-art is-designed"><CardFace card={card} label={cardDisplayName(card)} /></span>;
+  return <span className="ch-art is-designed"><CardFace card={card} label={cardDisplayName(card)} mode="rendered" /></span>;
 }

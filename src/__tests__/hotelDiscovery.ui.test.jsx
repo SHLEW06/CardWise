@@ -12,17 +12,20 @@ const it = HAS_WORKBOOK ? vit : vit.skip;
 import {normalizeProfile} from "../engine/profileDefaults.js";
 afterEach(cleanup);
 function Harness(){const[p,setP]=useState(normalizeProfile({cardsHeld:["amex-plat"],travel:{hotelBudget:200}}));return <HotelDiscovery profile={p} onSaveProfile={setP}/>;}
-it("searches the real workbook, opens cost details, and saves a property",()=>{
+it("searches the real workbook, opens the stay calculator, and saves a property",()=>{
  render(<Harness/>);
  fireEvent.change(screen.getByRole('searchbox'),{target:{value:'NH Collection Royal Quito'}});
  expect(screen.getByText('NH Collection Royal Quito')).toBeInTheDocument();
  expect(screen.getByText('$74')).toBeInTheDocument();
  expect(screen.getAllByText(/before taxes/i).length).toBeGreaterThan(0);
  fireEvent.click(screen.getByRole('button',{name:'Explore NH Collection Royal Quito'}));
- expect(screen.getByRole('dialog')).toHaveTextContent('Not a confirmed portal quote');
- fireEvent.click(screen.getByRole('button',{name:'Save hotel'}));
- expect(screen.getByRole('button',{name:'Saved hotel'})).toHaveAttribute('aria-pressed','true');
- fireEvent.click(screen.getByRole('button',{name:'Close hotel details'}));
+ const d=screen.getByRole('dialog');
+ expect(screen.getByTestId('hotel-price')).toHaveValue(74);
+ expect(d).toHaveTextContent('Average before taxes · Nov 24');
+ expect(screen.getByTestId('stay-total')).toHaveTextContent('$148');
+ expect(screen.getByTestId('stay-credit')).toHaveTextContent('The Hotel Collection credit');   // Amex Platinum held
+ fireEvent.click(screen.getByRole('button',{name:'Close'}));
+ fireEvent.click(screen.getByRole('button',{name:'Save NH Collection Royal Quito'}));
  fireEvent.click(screen.getByRole('button',{name:/Saved stays/}));
  expect(screen.getByText('NH Collection Royal Quito')).toBeInTheDocument();
 });
@@ -31,8 +34,9 @@ it("shows missing rates without fabricating a price or savings",()=>{
  fireEvent.click(screen.getByRole('button',{name:'All hotels'}));
  fireEvent.change(screen.getByRole('searchbox'),{target:{value:'Thyme'}});
  fireEvent.click(screen.getByRole('button',{name:'Explore Thyme'}));
- expect(screen.getByRole('dialog')).toHaveTextContent('Price unavailable');
- expect(screen.getByRole('dialog')).not.toHaveTextContent('Estimated savings $');
+ expect(screen.getByTestId('hotel-price')).toHaveValue(null);
+ expect(screen.getByRole('dialog')).toHaveTextContent('No dated price for this hotel yet');
+ expect(screen.queryByTestId('stay-results')).toBeNull();
 });
 it("filters to programs accessible using held cards and supports the map",()=>{
  render(<Harness/>);

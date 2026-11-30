@@ -27,7 +27,9 @@ const SPENDER = { wants: "cash", cardsHeld: ["citi-double-cash"], spendYear: { g
 
 describe("the bar for a card", () => {
   it("$0 / $25 / $75; a skipped answer (or anything else) is $25", () => {
-    expect(NEW_CARD_THRESHOLDS.map((o) => [o.label, o.value])).toEqual([["As many as pay off", 0], ["A few", 25], ["Keep it simple", 75]]);
+    expect(NEW_CARD_THRESHOLDS.map((o) => [o.name, o.value])).toEqual([["As many as pay off", 0], ["A few", 25], ["Keep it simple", 75]]);
+    /* "Keep it simple" doesn't cap the count: each option is labelled with its bar */
+    expect(NEW_CARD_THRESHOLDS.map((o) => o.label)).toEqual(["As many as pay off ($0 bar)", "A few ($25 bar)", "Keep it simple ($75 bar)"]);
     expect(normalizeProfile({}).newCardThreshold).toBe(25);
     expect(DEFAULT_NEW_CARD_THRESHOLD).toBe(25);
     expect(normalizeProfile({ newCardThreshold: 75 }).newCardThreshold).toBe(75);
@@ -72,6 +74,9 @@ describe("Home: the next move right after the hero", () => {
     expect(container.querySelector(".ch-row-mid").firstElementChild).toBe(move);
     expect(container.querySelector(".ch-row-hero").nextElementSibling.contains(move)).toBe(true);
     expect(within(move).getAllByTestId("next-move-gain")).toHaveLength(1);
+    /* 2026-11-30: the bar, the plan in order and the setting sit in "See the math" */
+    expect(within(move).queryByTestId("next-move-steps")).toBeNull();
+    fireEvent.click(within(move).getByRole("button", { name: /See the math/ }));
     expect(within(move).getByTestId("next-move-gain")).toHaveTextContent(`+$${plan.nextMove.impact.toLocaleString("en-US")} a year`);
     expect(within(move).getByTestId("next-move-bar")).toHaveTextContent("You said a card has to add more than $25 a year to be worth managing, and this card clears it.");
     expect(move).not.toHaveTextContent(/application cost/);

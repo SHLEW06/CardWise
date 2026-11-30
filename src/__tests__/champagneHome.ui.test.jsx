@@ -7,12 +7,11 @@ import { render, screen, fireEvent, cleanup, within, waitFor } from "@testing-li
 import "@testing-library/jest-dom/vitest";
 
 import Home from "../components/champagne/Home.jsx";
-import HotelStays, { SAVED_STAYS_KEY } from "../components/champagne/HotelStays.jsx";
+import { FEATURED_HOTELS } from "../data/hotels/featuredHotels.generated.js";
 import { readPeriod } from "../components/champagne/period.jsx";
 import { buildPlan } from "../engine/v5/plan.js";
-import { categoryRows, nextMoveBreakdown, stayCalc, PERIOD_STORAGE_KEY, displayAmount, money } from "../engine/v5/homeModel.js";
+import { categoryRows, nextMoveBreakdown, hotelStay, datedNightly, PERIOD_STORAGE_KEY, displayAmount, money } from "../engine/v5/homeModel.js";
 import { normalizeProfile } from "../engine/profileDefaults.js";
-import { HOTEL_STAYS } from "../data/hotelStays.js";
 import { cardDisplayName } from "../data/cardNames.js";
 import { BY_ID } from "../data/cards/index.js";
 
@@ -53,13 +52,14 @@ describe("hero, card stack and next move", () => {
     render(<Home profile={SPENDER} />);
     expect(screen.getByTestId("best-share")).toHaveTextContent(`${plan.score}% of your best wallet`);
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", String(plan.score));
-    const stack = screen.getByTestId("card-stack");
-    const [first, second] = within(stack).getAllByRole("button");
-    expect(first).toHaveAttribute("aria-current", "true");
+    /* two cards: the back one offset, tapping it swaps them, the caption names the front */
+    expect(screen.getByTestId("card-stack-front")).toHaveAttribute("aria-current", "true");
     expect(screen.getByTestId("card-stack-name")).toHaveTextContent(cardDisplayName(BY_ID["citi-double-cash"]));
-    fireEvent.click(second);
+    fireEvent.click(screen.getByTestId("card-stack-back"));
     expect(screen.getByTestId("card-stack-name")).toHaveTextContent(cardDisplayName(BY_ID["amex-bce"]));
-    expect(within(stack).getAllByRole("button").find((b) => b.getAttribute("aria-current") === "true")).toHaveAccessibleName(/^American Express Blue Cash Everyday: open its details$/);
+    expect(screen.getByTestId("card-stack-front")).toHaveAccessibleName(/^American Express Blue Cash Everyday: open its details$/);
+    fireEvent.click(screen.getByTestId("card-stack-back"));
+    expect(screen.getByTestId("card-stack-name")).toHaveTextContent(cardDisplayName(BY_ID["citi-double-cash"]));
   });
   it("See the math: aria-expanded, the yearly lines and 'You gain' = the gain", () => {
     render(<Home profile={SPENDER} />);
@@ -77,6 +77,7 @@ describe("hero, card stack and next move", () => {
   it("Try another spend reruns the engine and never saves", async () => {
     const onProfileChange = vi.fn();
     render(<Home profile={SPENDER} onProfileChange={onProfileChange} />);
+    fireEvent.click(screen.getByRole("button", { name: /See the math/ }));   // the slider lives in "See the math"
     const slider = screen.getByRole("slider");
     fireEvent.change(slider, { target: { value: "1500" } });
     const out = screen.getByTestId("try-spend-result");
@@ -93,7 +94,8 @@ describe("Best card for each category: rows expand", () => {
     const rows = categoryRows(plan);
     render(<Home profile={SPENDER} />);
     const list = screen.getByTestId("home-categories");
-    expect(within(list).getAllByRole("listitem")).toHaveLength(rows.length);
+    expect(within(list).getAllByRole("listitem")).toHaveLength(Math.min(6, rows.length));
+    if (rows.length > 6) { fireEvent.click(within(list).getByTestId("categories-all")); expect(within(list).getAllByRole("listitem")).toHaveLength(rows.length); }
     const capped = rows.find((r) => r.capNote);
     expect(capped).toBeTruthy();
     const li = within(list).getByTestId(`category-${capped.bucket}`);
@@ -111,57 +113,92 @@ describe("Best card for each category: rows expand", () => {
   });
 });
 
-describe("Hotels", () => {
-  it("the save heart: aria-pressed, kept in localStorage", () => {
-    const { unmount } = render(<HotelStays profile={SPENDER} />);
-    const first = screen.getByTestId(`stay-${HOTEL_STAYS[0].id}`);
-    const heart = within(first).getByTestId("save-stay");
-    expect(heart).toHaveAttribute("aria-pressed", "false");
-    fireEvent.click(heart);
-    expect(heart).toHaveAttribute("aria-pressed", "true");
-    expect(JSON.parse(localStorage.getItem(SAVED_STAYS_KEY))).toEqual([HOTEL_STAYS[0].id]);
-    unmount();
-    render(<HotelStays profile={SPENDER} />);
-    expect(within(screen.getByTestId(`stay-${HOTEL_STAYS[0].id}`)).getByTestId("save-stay")).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(within(screen.getByTestId(`stay-${HOTEL_STAYS[0].id}`)).getByTestId("save-stay"));
-    expect(JSON.parse(localStorage.getItem(SAVED_STAYS_KEY))).toEqual([]);
-  });
-  it("filters, nights 1–14, prices and a custom amount; results are stayCalc's", () => {
-    render(<HotelStays profile={SPENDER} />);
-    fireEvent.click(screen.getByRole("button", { name: "City" }));
-    expect(screen.getByRole("button", { name: "City" })).toHaveAttribute("aria-pressed", "true");
-    expect(within(screen.getByRole("list", { name: "Stays" })).getAllByRole("listitem")).toHaveLength(HOTEL_STAYS.filter((s) => s.style === "city").length);
-    const fewer = screen.getByRole("button", { name: "One night fewer" });
-    for (let i = 0; i < 5; i++) fireEvent.click(fewer);
-    expect(screen.getByTestId("stay-nights")).toHaveTextContent("1 night");
-    expect(fewer).toBeDisabled();
-    const more = screen.getByRole("button", { name: "One night more" });
-    for (let i = 0; i < 20; i++) fireEvent.click(more);
-    expect(screen.getByTestId("stay-nights")).toHaveTextContent("14 nights");
-    expect(more).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "$500" }));
-    expect(screen.getByRole("button", { name: "$500" })).toHaveAttribute("aria-pressed", "true");
-    let r = stayCalc({ nights: 14, nightly: 500, profile: SPENDER });
-    expect(screen.getByTestId("stay-total")).toHaveTextContent("$7,000");
-    expect(screen.getByTestId("stay-market")).toHaveTextContent(`${cardDisplayName(BY_ID[r.market.cardId])}`);
-    expect(screen.getByTestId("stay-market")).toHaveTextContent(`${money(r.market.back)} back`);
-    expect(screen.getByTestId("stay-owned")).toHaveTextContent(`${money(r.owned.back)} back`);
-    expect(screen.getByTestId("stay-diff")).toHaveTextContent(money(r.diff));
-    fireEvent.change(screen.getByLabelText("Your own price a night, in dollars"), { target: { value: "275" } });
-    expect(screen.getByRole("button", { name: "$500" })).toHaveAttribute("aria-pressed", "false");
-    r = stayCalc({ nights: 14, nightly: 275, profile: SPENDER });
-    expect(screen.getByTestId("stay-total")).toHaveTextContent("$3,850");
-    expect(screen.getByTestId("stay-diff")).toHaveTextContent(money(r.diff));
-    expect(screen.getByText("Rates for booking direct with the hotel.")).toBeInTheDocument();
-  });
-  it("stays are labelled by style only; every photo has a 600/1200 srcset and alt text", () => {
-    const { container } = render(<HotelStays profile={normalizeProfile({})} />);
-    for (const img of container.querySelectorAll(".ch-stays img")) {
-      expect(img.getAttribute("srcset")).toMatch(/-600\.webp 600w, .+-1200\.webp 1200w$/);
-      expect(img.getAttribute("alt")).toMatch(/\w/);
+describe("Hotels: real program hotels", () => {
+  const CASTILLE = FEATURED_HOTELS.find((h) => /Castille/.test(h.name)) || FEATURED_HOTELS[0];
+  it("Home row 3: three real hotels with photos, and a link to the Hotels tab", () => {
+    const onGo = vi.fn();
+    render(<Home profile={SPENDER} onGo={onGo} />);
+    const row = screen.getByTestId("featured-hotels");
+    expect(FEATURED_HOTELS).toHaveLength(3);
+    for (const h of FEATURED_HOTELS) {
+      expect(h.photo?.src).toMatch(/^https:\/\//);
+      expect(within(row).getByTestId(`featured-${h.id}`)).toHaveTextContent(h.name);
     }
-    expect(screen.getAllByText(/^(Beach|Resort|City) stay$/).length).toBeGreaterThanOrEqual(HOTEL_STAYS.length);
-    expect(screen.getByTestId("stay-owned")).toHaveTextContent("You don't hold a card yet");
+    expect(row.querySelector("img[src*='/images/']")).toBeNull();   // no stock photos as hotels
+    fireEvent.click(within(row).getByTestId("featured-all"));
+    expect(onGo).toHaveBeenCalledWith("hotels");
+  });
+  it("opening one: photo, name, program, the dated price, nights, rewards, the credit and the cost after", () => {
+    const P = { ...SPENDER, cardsHeld: [...SPENDER.cardsHeld, "csr"] };
+    render(<Home profile={P} />);
+    fireEvent.click(screen.getByTestId(`featured-${CASTILLE.id}`));
+    const d = screen.getByTestId("hotel-dialog");
+    expect(within(d).getByRole("heading", { name: CASTILLE.name })).toBeInTheDocument();
+    expect(within(d).getByTestId("hotel-programs")).toHaveTextContent("The Edit");
+    const snap = datedNightly(CASTILLE, P);
+    expect(snap).not.toBeNull();
+    expect(within(d).getByTestId("hotel-price")).toHaveValue(snap.nightly);
+    expect(within(d).getByTestId("hotel-price-note")).toHaveTextContent(snap.label);
+    const r = hotelStay({ hotel: CASTILLE, nights: 2, nightly: snap.nightly, profile: P });
+    expect(within(d).getByTestId("stay-total")).toHaveTextContent(money(r.total));
+    expect(within(d).getByTestId("stay-market")).toHaveTextContent(`${money(r.market.back)} back`);
+    expect(within(d).getByTestId("stay-owned")).toHaveTextContent(`${money(r.owned.back)} back`);
+    expect(r.credit?.cardId).toBe("csr");
+    expect(within(d).getByTestId("stay-credit")).toHaveTextContent(`${money(r.credit.amount)} credit`);
+    expect(within(d).getByTestId("stay-after")).toHaveTextContent(money(r.after));
+    fireEvent.click(within(d).getByRole("button", { name: "One night more" }));
+    expect(within(d).getByTestId("stay-total")).toHaveTextContent(money(3 * snap.nightly));
+    fireEvent.click(within(d).getByRole("button", { name: "Close" }));
+    expect(screen.queryByTestId("hotel-dialog")).toBeNull();
+  });
+  it("never invents a price: no dated snapshot, an empty field", async () => {
+    const { HotelStayPanel } = await import("../components/champagne/HotelStay.jsx");
+    const hotel = { id: "x", name: "Nowhere Palace", city: "Atlantis", country: "", programs: ["fhr"], photo: null };
+    expect(datedNightly(hotel, SPENDER)).toBeNull();
+    render(<HotelStayPanel hotel={hotel} profile={SPENDER} />);
+    expect(screen.getByTestId("hotel-price")).toHaveValue(null);
+    expect(screen.getByTestId("hotel-price")).toHaveAttribute("placeholder", "");
+    expect(screen.getByTestId("hotel-price-note")).toHaveTextContent("No dated price for this hotel yet");
+    expect(screen.queryByTestId("stay-results")).toBeNull();
+    expect(screen.getByRole("img", { name: "No photo of Nowhere Palace" })).toBeInTheDocument();
+  });
+});
+
+describe("numbers add up on screen", () => {
+  it("every category row: rate × spend matches the $ shown within $1", () => {
+    for (const P of [SPENDER, { ...SPENDER, cardsHeld: ["usb-cash-plus", "citi-double-cash"], spendYear: { ...SPENDER.spendYear, phone: 3000, groceries: 10800, other: 10800 } }]) {
+      cleanup();
+      render(<Home profile={P} />);
+      const more = screen.queryByTestId("categories-all");
+      if (more) fireEvent.click(more);   // the top 6 show first
+      const rows = within(screen.getByTestId("home-categories")).getAllByRole("listitem");
+      expect(rows.length).toBeGreaterThan(3);
+      for (const li of rows) {
+        const math = within(li).getByTestId("category-math").textContent;
+        const shown = Number(within(li).getByTestId("category-amount").textContent.replace(/[^0-9.]/g, "").replace(/\.$/, ""));
+        const m = math.match(/· ([\d.]+)%(?: minus the ([\d.]+)% card fee)?(?: blended)? of \$([\d,]+)/);
+        expect(m, math).not.toBeNull();
+        const rate = Number(m[1]) - Number(m[2] || 0);
+        const spend = Number(m[3].replace(/,/g, ""));
+        expect(Math.abs((rate * spend) / 100 - shown), math).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+  it("a Cash+ utilities row says 5% minus the 2.5% card fee", () => {
+    render(<Home profile={{ ...SPENDER, cardsHeld: ["usb-cash-plus"], spendYear: { phone: 3000, other: 6000 } }} />);
+    expect(within(screen.getByTestId("category-utilities")).getByTestId("category-math")).toHaveTextContent("US Bank Cash+ Visa Signature · 5% minus the 2.5% card fee of $3,000");
+  });
+});
+
+describe("how many cards to manage", () => {
+  it("one line when every option gives the same plan", async () => {
+    const { default: CardBarSetting, barOutcomes, sameForAll } = await import("../components/v7/CardBar.jsx");
+    const P = { cardsHeld: ["citi-double-cash"], spendYear: { other: 6000 }, paymentBehavior: "always", credit: { score: 760 } };
+    const rows = barOutcomes(P);
+    expect(sameForAll(rows)).toBe(true);
+    render(<CardBarSetting profile={P} onChange={() => {}} />);
+    expect(await screen.findByTestId("home-card-bar-same")).toHaveTextContent(`all three give you the same ${rows[0].cards} card${rows[0].cards === 1 ? "" : "s"}.`);
+    expect(screen.queryByRole("radiogroup")).toBeNull();
   });
 });
 

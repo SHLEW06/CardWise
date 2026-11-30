@@ -14,6 +14,8 @@ import { walletValue } from "./methodology.js";
 import { allocateSpend, buckets } from "./value.js";
 import { normalizeProfile } from "../profileDefaults.js";
 import { CARDS, BY_ID } from "../../data/cards/index.js";
+import { heldHotelCredits, creditHotel, PROGRAM_LABELS } from "./hotelDiscovery.js";
+import { realisticRate } from "./hotelDb.js";
 import { cardDisplayName } from "../../data/cardNames.js";
 
 /* ── Yearly / Monthly ───────────────────────────────────────────────────── */
@@ -66,7 +68,7 @@ function lane(rows = [], dollars) {
     cardId: top?.cardId || null,
     pct: dollars > 0 ? (100 * value) / dollars : 0,
     value,
-    splits: sorted.map((r) => ({ cardId: r.cardId, dollars: r.dollars, pct: r.pct, value: r.value, capped: !!r.capped })),
+    splits: sorted.map((r) => ({ cardId: r.cardId, dollars: r.dollars, pct: r.pct, value: r.value, capped: !!r.capped, rate: r.rate, cpp: r.cpp, cardFeePct: r.cardFeePct || 0 })),
   };
 }
 
@@ -84,7 +86,19 @@ function capNote(l, dollars) {
   const left = dollars - capped.dollars;
   return left > 0.5 ? `${head}. The other ${money(left)} is paid another way.` : `${head}.`;
 }
-export const pctText = (p) => `${(Math.round(p * 10) / 10).toFixed(1).replace(/\.0$/, "")}%`;
+/** A rate as shown. With the $ it applies to: the fewest decimals (0–3) that
+ *  keep rate × spend within 50¢ of the $ shown beside it, and the rate within
+ *  0.05 points ("2.45%", not
+ *  "2.5%"). Without: up to 2 decimals. */
+export function pctText(p, dollars = 0) {
+  const v = Number(p) || 0;
+  if (!(dollars > 0)) return `${Number(v.toFixed(2))}%`;
+  for (let d = 0; d <= 3; d++) {
+    const r = Number(v.toFixed(d));
+    if (Math.abs(r - v) < 0.05 && Math.abs(((r - v) * dollars) / 100) <= 0.5) return `${r}%`;
+  }
+  return `${Number(v.toFixed(3))}%`;
+}
 
 /** Best card for each category: { bucket, label, dollars, now, best, gain, capNote }
  *  now = the person's cards today (plan.current), best = the recommended
@@ -197,4 +211,57 @@ export function stayCalc({ nights, nightly, profile: raw, catalog = CARDS }) {
   const market = pick(catalog.filter((c) => c.availabilityStatus === "openToNewApplicants"));
   const owned = pick(profile.cardsHeld.map((id) => BY_ID[id]).filter(Boolean));
   return { total, nights: clampNights(nights), nightly: Number(nightly) || 0, market, owned, diff: (market?.back || 0) - (owned?.back || 0) };
+}
+
+/** "5% minus the 2.5% card fee" for a utilities lane that pays a card fee;
+ *  otherwise the plain rate. */
+export function rateText(split, dollars = split?.dollars || 0) {
+  if (!split) return "0%";
+  if (split.cardFeePct > 0) return `${pctText(split.pct + split.cardFeePct, dollars)} minus the ${pctText(split.cardFeePct)} card fee`;
+  return pctText(split.pct, dollars);
+}
+
+/* ── A stay at a real program hotel ─────────────────────────────────────── */
+export const PROGRAM_NAME = PROGRAM_LABELS;
+
+/** The nightly price we can show for a hotel: a dated snapshot only, never an
+ *  estimate or an uplift ("lowest × 1.25"). An observed average, a QTG
+ *  price or your saved quote from the research set first; else
+ *  the hotel's own snapshot average (`averageNightly`, the dev-only workbook).
+ *  → { nightly, label } | null */
+/* realisticRate bases that are observed prices (not "estimate" or "lowest × 1.25"). */
+export const OBSERVED = new Set(["saved", "qtg", "seen"]);
+export function datedNightly(hotel, profile) {
+  const p = normalizeProfile(profile || {});
+  const canonical = creditHotel(hotel);
+  if (canonical) {
+    const rates = canonical.programs.map((pr) => realisticRate(canonical, pr, p)).filter((r) => OBSERVED.has(r.basis));
+    if (rates.length) {
+      const r = rates.sort((a, b) => a.rate - b.rate)[0];
+      return { nightly: r.rate, label: r.label };
+    }
+  }
+  if (hotel.averageNightly > 0) return { nightly: Math.round(hotel.averageNightly), label: "Average before taxes · Nov 24" };
+  return null;
+}
+
+/** A stay at a program hotel: rewards on the best card on the market and on
+ *  your best card (booked direct, stayCalc), the program credit when you hold
+ *  the card that earns it (booked through the program on that card, which
+ *  then earns its own hotel rate), and the cost after the better of the two.
+ *  → { total, nights, nightly, market, owned, credit | null, after, path } */
+export function hotelStay({ hotel, nights, nightly, profile: raw }) {
+  const profile = normalizeProfile(raw || {});
+  const r = stayCalc({ nights, nightly, profile });
+  const c = r.total > 0 ? heldHotelCredits(hotel, profile, { nights: r.nights })[0] : null;
+  let credit = null;
+  if (c) {
+    const back = allocateSpend([BY_ID[c.cardId]], profile, { spend: { hotels: r.total } }).total;
+    credit = { ...c, amount: Math.min(r.total, c.credit), back, pct: (100 * back) / r.total, programName: PROGRAM_LABELS[c.program] };
+  }
+  const direct = r.owned?.back || 0;
+  const viaCredit = credit ? credit.amount + credit.back : -1;
+  const path = viaCredit > direct ? "credit" : "direct";
+  const saved = Math.max(direct, viaCredit, 0);
+  return { ...r, credit, path, saved, after: Math.max(0, r.total - saved) };
 }

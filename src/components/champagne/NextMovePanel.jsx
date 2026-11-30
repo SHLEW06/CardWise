@@ -97,8 +97,11 @@ export default function NextMovePanel({ plan, rawProfile, period, onOpenCard, on
   const steps = plan.timeline || [];
   const sentence = reasonSentence(bd, move.sentence);
   const tryBucket = bd?.biggest?.key || Object.entries(buckets(plan.profile)).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const canTry = !!tryBucket && move.kind !== "pay-balance";
+  const canBar = !!onProfileChange && move.kind !== "pay-balance";
+  const hasMore = !!bd || steps.length > 1 || canTry || canBar || !!move.when || move.kind === "apply";
   return (
-    <section className="ch-panel ch-next" data-testid="next-move" aria-labelledby={`${mathId}-h`}>
+    <section className="ch-panel ch-next" data-testid="next-move" data-action={`${move.kind}:${move.cardId}`} aria-labelledby={`${mathId}-h`}>
       <p className="ch-label">Your next move</p>
       <div className="ch-next-head">
         {card && (
@@ -112,31 +115,37 @@ export default function NextMovePanel({ plan, rawProfile, period, onOpenCard, on
         </div>
       </div>
       <p className="ch-text" data-testid="next-move-reason">{sentence}</p>
-      {move.kind === "apply" && <p className="ch-muted" data-testid="next-move-bar">{capFirst(barWords(plan.profile))}, and this card clears it.</p>}
-      {move.when && <p className="ch-muted">{move.when}</p>}
-      {(card || bd) && (
-        <div className="ch-actions">
-          {card && <button type="button" className="ch-btn ch-btn-primary" onClick={() => onOpenCard?.(card.id)}>See the {cardDisplayName(card)}</button>}
-          {bd && (
-            <button type="button" className="ch-btn" aria-expanded={open} aria-controls={`${mathId}-math`} onClick={() => setOpen((o) => !o)}>
-              See the math <ChevronDown size={16} aria-hidden="true" />
-            </button>
-          )}
+      <div className="ch-actions">
+        {card && <button type="button" className="ch-btn ch-btn-primary" onClick={() => onOpenCard?.(card.id)}>See the {cardDisplayName(card)}</button>}
+        {hasMore && (
+          <button type="button" className="ch-btn" aria-expanded={open} aria-controls={`${mathId}-math`} onClick={() => setOpen((o) => !o)}>
+            See the math <ChevronDown size={16} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      {/* Everything else sits in "See the math": the breakdown, the bar, the
+          plan in order, "Try another spend" and how many cards to manage. */}
+      {hasMore && (
+        <div id={`${mathId}-math`} className="ch-more-math" hidden={!open} data-testid="next-move-more">
+          {open && <>
+            {bd && <MathTable bd={bd} />}
+            {move.kind === "apply" && <p className="ch-muted" data-testid="next-move-bar">{capFirst(barWords(plan.profile))}, and this card clears it.</p>}
+            {move.when && <p className="ch-muted">{move.when}</p>}
+            {steps.length > 1 && (
+              <ol className="ch-steps" data-testid="next-move-steps" aria-label="Your plan, in order">
+                {steps.map((t, i) => (
+                  <li key={t.cardId}>
+                    Card {i + 1} · {whenWords(t)}:{" "}
+                    <button type="button" className="ch-link" onClick={() => onOpenCard?.(t.cardId)}>{HOW_VERB[t.how] || "Get"} the {cardDisplayName(BY_ID[t.cardId])}</button>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {canTry && <TrySpend rawProfile={rawProfile} profile={plan.profile} bucket={tryBucket} period={period} />}
+            {canBar && <CardBarSetting profile={plan.profile} onChange={onProfileChange} />}
+          </>}
         </div>
       )}
-      {bd && <div id={`${mathId}-math`} hidden={!open}>{open && <MathTable bd={bd} />}</div>}
-      {steps.length > 1 && (
-        <ol className="ch-steps" data-testid="next-move-steps" aria-label="Your plan, in order">
-          {steps.map((t, i) => (
-            <li key={t.cardId}>
-              Card {i + 1} · {whenWords(t)}:{" "}
-              <button type="button" className="ch-link" onClick={() => onOpenCard?.(t.cardId)}>{HOW_VERB[t.how] || "Get"} the {cardDisplayName(BY_ID[t.cardId])}</button>
-            </li>
-          ))}
-        </ol>
-      )}
-      {tryBucket && move.kind !== "pay-balance" && <TrySpend rawProfile={rawProfile} profile={plan.profile} bucket={tryBucket} period={period} />}
-      {onProfileChange && move.kind !== "pay-balance" && <CardBarSetting profile={plan.profile} onChange={onProfileChange} />}
     </section>
   );
 }
