@@ -81,7 +81,7 @@ function StayDetails({hotel:h,profile,onSaveProfile,saved,onSave,onClose}) {
  const estimate=estimateStay(h,profile,{nights,checkin});
  const updateTravel=(key,value)=>onSaveProfile?.({...profile,travel:{...profile.travel,[key]:value},assumedFields:profile.assumedFields.filter(k=>k!==`travel.${key}`)});
  const quoteUrl=`https://www.google.com/travel/search?q=${encodeURIComponent(`${h.name} ${h.city}`)}&checkin=${checkin}`;
- return createPortal(<div className="v5 stay-modal-backdrop" onClick={e=>{if(e.target===e.currentTarget)onClose();}}><div className="stay-modal" role="dialog" aria-modal="true" aria-labelledby="stay-detail-title" ref={box}>
+ return createPortal(<div className="v5 champagne stay-modal-backdrop" onClick={e=>{if(e.target===e.currentTarget)onClose();}}><div className="stay-modal" role="dialog" aria-modal="true" aria-labelledby="stay-detail-title" ref={box}>
   <button ref={close} className="stay-modal-close" aria-label="Close hotel details" onClick={onClose}><X size={20}/></button>
   <div className="stay-modal-photo"><PropertyPhoto hotel={h} hero/>{h.photo&&<a className="stay-photo-credit" href={h.photo.filePage} target="_blank" rel="noreferrer">Photo: {h.photo.author} · {h.photo.license}</a>}</div>
   <div className="stay-modal-content"><p className="t-eyebrow">{h.city}, {h.country}</p><h2 id="stay-detail-title">{h.name}</h2><div className="stay-modal-programs">{h.programs.map(p=><span className="tag" key={p} title={programInfo(p).label}>{programInfo(p).label}</span>)}</div>

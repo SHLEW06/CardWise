@@ -29,7 +29,8 @@ describe("App", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Home" })[0]);
     const start = await screen.findByTestId("welcome-start");
     fireEvent.click(start);
-    expect(await screen.findByRole("button", { name: /^Quick · 2 min/ })).toBeInTheDocument();
+    /* the full survey opens straight at step 1 of 11 (no Quick / Thorough chooser) */
+    expect(await screen.findByText("Step 1 of 11")).toBeInTheDocument();
   });
   it("finished profile: the five tabs render", async () => {
     localStorage.setItem("cardwise/v5/profile", JSON.stringify({ profile: { cardsHeld: ["amex-gold", "csp"], feeBudget: 500 }, answers: { v: 6 }, completedAt: "2026-11-18T00:00:00Z" }));

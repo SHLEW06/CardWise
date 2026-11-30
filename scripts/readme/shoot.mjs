@@ -55,6 +55,8 @@ const open = async (w, h, withProfile) => {
   if (await page.locator("vite-error-overlay").count()) throw new Error("dev server shows an error overlay");
   return page;
 };
+/* Explore and Offers are pages inside Wallet Lab and Checkout (a tab switch at the top). */
+const sub = async (page, parent, name) => { await tab(page, parent); await page.getByRole("tab", { name, exact: true }).click(); await page.waitForTimeout(1400); };
 const tab = async (page, name) => { await page.getByRole("button", { name, exact: true }).first().click(); await page.waitForTimeout(1400); await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(200); };
 const shot = (page, name, clip) => page.screenshot({ path: `${out}/${name}.png`, ...(clip ? { clip } : {}) });
 
@@ -68,8 +70,13 @@ if (only !== "hotels") {
 
   // Desktop, completed profile
   page = await open(1440, 900, true);
+  await page.getByTestId("champagne-home").waitFor({ timeout: 60000 });
+  await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(600);
   await shot(page, "home");
-  await tab(page, "Explore"); await shot(page, "explore");
+  /* row 2: the next move and the best card for each category */
+  await page.getByTestId("next-move").evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 24));
+  await page.waitForTimeout(500); await shot(page, "home-next-move");
+  await sub(page, "Wallet Lab", "Explore cards"); await shot(page, "explore");
   await tab(page, "Wallet Lab");
   await page.getByRole("heading", { name: "Your cards" }).evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 100));
   await page.waitForTimeout(600); await shot(page, "wallet-lab");
@@ -80,7 +87,7 @@ if (only !== "hotels") {
   await page.getByPlaceholder("Amount").fill("25").catch(() => {});
   await page.getByRole("option").first().click();
   await page.waitForTimeout(1200); await shot(page, "checkout");
-  await tab(page, "Explore");
+  await sub(page, "Wallet Lab", "Explore cards");
   await page.locator("main").getByRole("button", { name: /^Open / }).first().click().catch(() => {});
   await page.waitForTimeout(1500);
   await shot(page, "card-detail");
@@ -92,7 +99,19 @@ if (only !== "hotels") {
   await page.waitForTimeout(900);
   await shot(page, "phone-welcome");
   await page.close();
+  /* The full survey: the wallet builds as the spending sliders move */
+  page = await open(1440, 900, false);
+  await page.getByTestId("welcome-start").click();
+  await page.getByText("Step 1 of 11").waitFor();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForTimeout(800);
+  for (const [name, v] of [["Groceries", "900"], ["Dining out", "1200"]]) { await page.getByRole("slider", { name: new RegExp(name) }).fill(v); await page.waitForTimeout(1500); }
+  await shot(page, "survey-live");
+  await page.close();
+
   page = await open(390, 844, true);
+  await page.getByTestId("champagne-home").waitFor({ timeout: 60000 });
+  await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(600);
   await shot(page, "phone-home");
   await page.close();
 }
@@ -100,12 +119,17 @@ if (only !== "hotels") {
 // Hotels last (may be re-shot: --only=hotels)
 {
   const page = await open(1440, 900, true);
-  await tab(page, "Edit/THC hotels");
+  await tab(page, "Luxury hotels");
+  await page.waitForTimeout(1500);
+  await shot(page, "hotels");
+  /* the luxury hotel directory below the stays */
+  await page.locator(".stay-discovery, [data-testid='hotel-explorer']").first().evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY)).catch(() => {});
   await page.waitForTimeout(1500);
   await shot(page, "hotels-map");
   await page.close();
   const m = await open(390, 844, true);
-  await tab(m, "Edit/THC hotels");
+  await m.getByRole("button", { name: "Luxury hotels", exact: true }).filter({ visible: true }).first().click();
+  await m.waitForTimeout(1500);
   await shot(m, "hotels-phone");
   await m.close();
 }

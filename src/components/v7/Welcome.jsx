@@ -50,10 +50,23 @@ export default function Welcome({ onStart, onGo, onOpenCard, onQuickDone, onRefi
       <section className="welcome-hero reveal">
         <p className="t-eyebrow">CardWise</p>
         <h1 className="t-hero">Get paid more for what you already buy.</h1>
-        <p className="t-lead">Eight short questions, about a minute. Skip anything you're not sure about. Your best wallet builds as you answer, and every screen then uses your own numbers.</p>
-        <QuickSurvey onFinish={onQuickDone} onRefine={onRefine} onFullSurvey={onStart} />
+        <p className="t-lead">Two ways to start. Every screen then uses your own numbers.</p>
+        <div className="welcome-paths" data-testid="welcome-paths">
+          <div className="welcome-path">
+            <p className="t-eyebrow">Right here</p>
+            <h2 className="t-h3">Quick survey: 8 questions, about a minute</h2>
+            <p className="t-small">Your cards, spending, travel and credit. Skip anything you're not sure about. Your wallet builds beside it as you answer.</p>
+            <button type="button" className="link" onClick={() => document.getElementById("quick-survey")?.scrollIntoView({ block: "start" })}>Start below</button>
+          </div>
+          <div className="welcome-path is-full">
+            <p className="t-eyebrow">The sharpest answer</p>
+            <h2 className="t-h3">Full survey: 11 steps, about 6 minutes</h2>
+            <p className="t-small">Everything in the quick survey, plus your airports and routes, bags, hotels, the card perks you'd use, how many cards you want to manage and where your points would go. Watch your wallet change with every answer.</p>
+            <button className="btn btn-signal" onClick={onStart} data-testid="welcome-start">Take the full survey <ArrowRight size={16} aria-hidden="true" /></button>
+          </div>
+        </div>
+        <div id="quick-survey"><QuickSurvey onFinish={onQuickDone} onRefine={onRefine} onFullSurvey={onStart} /></div>
         <div className="welcome-actions">
-          <button className="btn btn-quiet" onClick={onStart} data-testid="welcome-start">Take the full survey <ArrowRight size={16} aria-hidden="true" /></button>
           <button className="btn btn-quiet" onClick={() => onGo("explore")}><Compass size={16} aria-hidden="true" /> Browse cards</button>
           <SimulateCta testId="welcome-simulate" onClick={() => onGo("lab")} />
           <button className="btn btn-quiet" onClick={() => onGo("hotels")}><BedDouble size={16} aria-hidden="true" /> Luxury hotels</button>

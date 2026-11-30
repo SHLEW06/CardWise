@@ -185,7 +185,7 @@ export default function QuickSurvey({ onFinish, onFullSurvey, onRefine }) {
         </div>
         <p className="qk-foot">
           {!last && any && <button type="button" className="link" onClick={() => finish()} data-testid="quick-finish-early">See my plan now</button>}
-          <button type="button" className="link" onClick={() => onFullSurvey?.()} data-testid="quick-full">Take the full survey instead</button>
+          <button type="button" className="link" onClick={() => onFullSurvey?.()} data-testid="quick-full">Take the full survey instead (11 steps, about 6 minutes)</button>
         </p>
       </div>
 

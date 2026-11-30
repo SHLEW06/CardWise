@@ -130,7 +130,7 @@ export default function CardDetail({ cardId, profile: raw, onClose, onToggleOwn,
 
   /* Portal to <body>: the detail must sit above the shell's sticky top bar. */
   const node = (
-    <div className="v5 detail" role="dialog" aria-modal="true" aria-label={d.name}>
+    <div className="v5 champagne detail" role="dialog" aria-modal="true" aria-label={d.name}>
       <Backdrop slot="card" card={c} />
       <div className="detail-scroll">
         <button className="icon-btn detail-close" onClick={onClose} aria-label="Close"><X size={22} /></button>

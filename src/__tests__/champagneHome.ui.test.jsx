@@ -164,3 +164,40 @@ describe("Hotels", () => {
     expect(screen.getByTestId("stay-owned")).toHaveTextContent("You don't hold a card yet");
   });
 });
+
+describe("the full survey: your wallet being built", () => {
+  it("shows the wallet so far and logs how a spending change moved it", async () => {
+    const { default: Survey } = await import("../components/v5/survey/Survey.jsx");
+    render(<Survey initialMode="thorough" initialProfile={{ cardsHeld: ["citi-double-cash"], paymentBehavior: "always", credit: { score: 760, newCards24mo: 0 } }} onDone={() => {}} />);
+    expect(screen.getByText("Step 1 of 11")).toBeInTheDocument();
+    const live = screen.getByTestId("live-wallet");
+    await waitFor(() => expect(within(live).getByTestId("live-wallet-net")).toHaveTextContent(/^−?\$[\d,]+$/), { timeout: 15000 });
+    expect(within(live).getByTestId("live-wallet-log")).toHaveTextContent(/^Starting point/);
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByText("Step 2 of 11")).toBeInTheDocument();
+    const before = within(screen.getByTestId("live-wallet")).getByTestId("live-wallet-net").textContent;
+    fireEvent.change(screen.getByRole("slider", { name: /Dining out/ }), { target: { value: "2500" } });
+    await waitFor(() => expect(within(screen.getByTestId("live-wallet")).getByTestId("live-wallet-net").textContent).not.toBe(before), { timeout: 15000 });
+    expect(within(screen.getByTestId("live-wallet")).getByTestId("live-wallet-log")).toHaveTextContent(/^Spending [+−]\$[\d,]+ a year/);
+    expect(screen.getByTestId("live-wallet-line")).toHaveTextContent(/^Your wallet so far: \$[\d,]+ a year · \d+ cards?/);
+  }, 60000);
+});
+
+describe("a clear way to the full survey", () => {
+  it("the front page offers the quick survey here or the full survey (11 steps)", async () => {
+    const { default: Welcome } = await import("../components/v7/Welcome.jsx");
+    const onStart = vi.fn();
+    render(<Welcome onStart={onStart} onGo={() => {}} onOpenCard={() => {}} />);
+    const paths = screen.getByTestId("welcome-paths");
+    expect(within(paths).getByRole("heading", { name: "Quick survey: 8 questions, about a minute" })).toBeInTheDocument();
+    expect(within(paths).getByRole("heading", { name: "Full survey: 11 steps, about 6 minutes" })).toBeInTheDocument();
+    fireEvent.click(within(paths).getByRole("button", { name: /Take the full survey/ }));
+    expect(onStart).toHaveBeenCalled();
+  });
+  it("Home has a Take the full survey button", () => {
+    const onFullSurvey = vi.fn();
+    render(<Home profile={SPENDER} onFullSurvey={onFullSurvey} />);
+    fireEvent.click(within(screen.getByTestId("home-full-survey")).getByRole("button", { name: /Take the full survey/ }));
+    expect(onFullSurvey).toHaveBeenCalled();
+  });
+});

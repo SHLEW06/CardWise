@@ -53,12 +53,16 @@
   --f-display: var(--ch-font); --f-ui: var(--ch-font); --f-label: var(--ch-font);
   --font-v7-display: var(--ch-font); --font-v7-ui: var(--ch-font); --font-v7-label: var(--ch-font);
   --font-display: var(--ch-font); --font-ui: var(--ch-font);
+  /* the shared "glass" layer (design.css), now flat */
+  --glass-fill: var(--panel); --glass-fill-hi: var(--line-soft);
+  --glass-line: var(--line-soft); --glass-line-hi: var(--muted);
+  --champagne: var(--ink); --champagne-hi: var(--ink); --champagne-edge: var(--ink); --champagne-ring: var(--muted);
 
   background: var(--bg);
   color: var(--body);
   font-family: var(--ch-font);
 }
-html:has(.v5.champagne), body:has(.v5.champagne) { background: #1C1A17; }
+html:has(.v5.champagne), body:has(.v5.champagne) { background: #1C1A17 !important; }   /* v7b.css pins navy with !important */
 .v5.champagne .backdrop { display: none; }
 
 /* `hidden` always wins (older rules give some hidden elements a display). */
@@ -181,6 +185,7 @@ html:has(.v5.champagne), body:has(.v5.champagne) { background: #1C1A17; }
 .v5.champagne .ch-bar { height: 3px; background: var(--line); border-radius: 0; overflow: hidden; }
 .v5.champagne .ch-bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left center; transition: transform var(--ch-t) linear; }
 .v5.champagne .ch-hero .ch-btn-primary, .v5.champagne .ch-hero > .ch-seg { justify-self: start; }
+.v5.champagne .ch-full-survey { display: grid; gap: 6px; justify-items: start; }
 
 /* ── Home: card stack ───────────────────────────────────────────────────── */
 .v5.champagne .ch-stack { display: grid; justify-items: center; align-content: start; gap: 16px; }
@@ -279,6 +284,58 @@ html:has(.v5.champagne), body:has(.v5.champagne) { background: #1C1A17; }
 .v5.champagne .ch-more { display: grid; gap: 24px; }
 .v5.champagne .ch-section-gap { margin-top: 24px; }
 
+/* ── Older screens on the Champagne ground: no navy, glass or glow ──────── */
+.v5.champagne .survey-top { background: var(--bg) !important; }
+.v5.champagne .survey-foot { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-top: 1px solid var(--line-soft); }
+.v5.champagne .survey-progress span { background: var(--accent); }
+.v5.champagne .segmented, .v5.champagne .unit-seg, .v5.champagne .v7-seg, .v5.champagne .slot-chip, .v5.champagne .v7-chip { background: transparent; box-shadow: inset 0 0 0 1px var(--muted); border-radius: 2px; }
+.v5.champagne .slot-chip:hover, .v5.champagne .btn-quiet:hover { background: var(--line-soft); }
+.v5.champagne .btn-quiet { background: transparent; box-shadow: inset 0 0 0 1px var(--muted); border-radius: 2px; }
+.v5.champagne .btn-signal, .v5.champagne .btn-ink { border-radius: 2px; box-shadow: none; }
+.v5.champagne .tag, .v5.champagne .tag-good, .v5.champagne .tag-warn, .v5.champagne .tag-gold { background: var(--line-soft); }
+.v5.champagne .field, .v5.champagne .survey-search, .v5.champagne .money-field, .v5.champagne .v7-input { background: transparent; box-shadow: inset 0 0 0 1px var(--muted); border-radius: 2px; }
+.v5.champagne .field:focus-within, .v5.champagne .survey-search:focus-within, .v5.champagne .money-field:focus-within { box-shadow: 0 0 0 2px var(--ink); }
+.v5.champagne .qk-main, .v5.champagne .qk-preview { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 2px; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.v5.champagne .qk-why, .v5.champagne .qk-move, .v5.champagne .qk-preset { background: var(--line-soft); box-shadow: none; border-radius: 2px; }
+.v5.champagne .qk-preset[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.v5.champagne .qk-bar { border-radius: 0; background: var(--line); }
+.v5.champagne .qk-bar span { background: var(--accent); border-radius: 0; }
+.v5.champagne .qk-ghosts span { border-radius: 10px; }
+.v5.champagne .sheet { background: var(--panel); }
+.v5.champagne .sheet-wrap { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.v5.champagne .strategy, .v5.champagne .could-add, .v5.champagne .slot-empty, .v5.champagne .add-trip, .v5.champagne .alt-row.is-current, .v5.champagne .toast { background: var(--panel); }
+
+/* ── Welcome: quick survey here, or the full survey ─────────────────────── */
+.v5.champagne .welcome-paths { display: flex; flex-wrap: wrap; gap: 16px; margin: 8px 0; }
+.v5.champagne .welcome-path { flex: 1 1 280px; display: grid; gap: 8px; align-content: start; padding: 20px; background: var(--panel); border: 1px solid var(--line-soft); border-radius: 2px; }
+.v5.champagne .welcome-path.is-full { border-color: var(--muted); }
+.v5.champagne .welcome-path h2 { margin: 0; color: var(--ink); }
+.v5.champagne .welcome-path .btn, .v5.champagne .welcome-path .link { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+.v5.champagne .welcome-path .btn-signal { background: var(--accent); color: var(--on-accent); border-radius: 2px; padding: 0 18px; }
+
+/* ── Full survey: the live wallet ───────────────────────────────────────── */
+.v5.champagne .ch-live { display: grid; gap: 12px; align-content: start; margin: 32px 0 0; padding: 20px; background: var(--panel); border: 1px solid var(--line-soft); border-radius: 2px; }
+.v5.champagne .ch-live .ch-label { margin: 0; }
+.v5.champagne .ch-live-amount { margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.v5.champagne .ch-live-amount .num { font-size: 2.5rem; font-weight: 500; letter-spacing: -.02em; line-height: 1; color: var(--ink); }
+.v5.champagne .ch-live-cards { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.v5.champagne .ch-live-cards li { display: flex; align-items: center; gap: 12px; font-size: .875rem; color: var(--ink); }
+.v5.champagne .ch-live-art { flex: none; width: 64px; }
+.v5.champagne .ch-live-art .ch-art img { border-radius: 6px; max-height: 44px; }
+.v5.champagne .ch-live-art .ch-art.is-designed { width: 64px; }
+.v5.champagne .ch-live-log-h { padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.v5.champagne .ch-live-log { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: .8125rem; color: var(--body); }
+.v5.champagne .ch-live-step { color: var(--ink); font-weight: 500; }
+.v5.champagne .ch-live-line { margin: 8px 0 0; padding-bottom: 10px; font-size: .875rem; color: var(--body); max-width: none; }
+.v5.champagne .ch-live-delta { color: var(--ink); }
+@media (min-width: 1100px) {
+  .v5.champagne .survey.has-live { max-width: 1180px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 56px; align-items: start; }
+  .v5.champagne .survey.has-live > .survey-top, .v5.champagne .survey.has-live > .backdrop { grid-column: 1 / -1; }
+  .v5.champagne .survey.has-live > .survey-step { grid-column: 1; grid-row: 2; }
+  .v5.champagne .survey.has-live > .ch-live { grid-column: 2; grid-row: 2; position: sticky; top: 112px; margin-top: clamp(32px, 6vw, 64px); }
+  .v5.champagne .survey.has-live .ch-live-line { display: none; }
+}
+
 /* Phone: the best card goes under the category name. */
 @media (max-width: 767.98px) {
   .v5.champagne .ch-cat-row { grid-template-columns: 56px minmax(0, 1fr) 20px; row-gap: 4px; }
@@ -309,3 +366,4 @@ html:has(.v5.champagne), body:has(.v5.champagne) { background: #1C1A17; }
 @media (prefers-reduced-motion: reduce) {
   .v5.champagne *, .v5.champagne *::before, .v5.champagne *::after { transition: none !important; animation: none !important; }
 }
+.v5.champagne .unit-seg { width: max-content; max-width: 100%; }

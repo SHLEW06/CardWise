@@ -51,3 +51,7 @@ export function useTrySpend(profile) {
   }, [profile]);
   return state;
 }
+
+/** The same hook under a general name: a plan summary for any what-if or
+ *  draft profile (the full survey's live wallet uses it). */
+export const usePlanSummary = useTrySpend;

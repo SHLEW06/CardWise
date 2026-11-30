@@ -27,7 +27,7 @@ import { describeOffer, isLive, offerValueFor } from "../../engine/offers/offerM
 import { BY_ID } from "../../data/cards/index.js";
 import { cardDisplayName } from "../../data/cardNames.js";
 
-function Hero({ plan, held, period, setPeriod, onSetup }) {
+function Hero({ plan, held, period, setPeriod, onSetup, onFullSurvey }) {
   const per = PERIODS[period].per;
   const net = held ? plan.current.net : plan.best.value.net;
   const parts = held && plan.current ? { E: plan.current.net + plan.current.F - plan.current.U, U: plan.current.U, F: plan.current.F } : null;
@@ -55,6 +55,12 @@ function Hero({ plan, held, period, setPeriod, onSetup }) {
         </p>
       )}
       {!held && <button type="button" className="ch-btn ch-btn-primary" onClick={() => onSetup?.()}>Add the cards you carry <ArrowRight size={18} aria-hidden="true" /></button>}
+      {held && onFullSurvey && (
+        <div className="ch-full-survey" data-testid="home-full-survey">
+          <button type="button" className="ch-btn" onClick={onFullSurvey}>Take the full survey <ArrowRight size={16} aria-hidden="true" /></button>
+          <p className="ch-faint">11 steps, about 6 minutes, starting from your answers. Watch your wallet change as you go.</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -77,7 +83,7 @@ function Ceiling({ profile, rewards, period }) {
   );
 }
 
-export default function ChampagneHome({ profile: raw, offers = [], onOpenCard, onGo, onSetup, onProfileChange }) {
+export default function ChampagneHome({ profile: raw, offers = [], onOpenCard, onGo, onSetup, onFullSurvey, onProfileChange }) {
   const profile = useMemo(() => normalizeProfile(raw), [raw]);
   const plan = useMemo(() => buildPlan(raw), [raw]);
   const [period, setPeriod] = usePeriod();
@@ -93,7 +99,7 @@ export default function ChampagneHome({ profile: raw, offers = [], onOpenCard, o
     <section className="ch-home" data-testid="champagne-home">
       <div className="ch-container">
         <div className="ch-row ch-row-hero">
-          <Hero plan={plan} held={held.length > 0} period={period} setPeriod={setPeriod} onSetup={onSetup} />
+          <Hero plan={plan} held={held.length > 0} period={period} setPeriod={setPeriod} onSetup={onSetup} onFullSurvey={onFullSurvey} />
           <CardStack cards={stackCards} caption={held.length ? `Your ${held.length === 1 ? "card" : `${held.length} cards`}` : "The wallet we'd recommend"} onOpenCard={onOpenCard} />
         </div>
         <div className="ch-row ch-row-mid">

@@ -2,7 +2,8 @@
 /* Independent arithmetic audit of every recommended plan (200 personas, the
    known-answer replays and the balance carriers). Recomputes each total from
    its parts and checks that every screen-level figure agrees:
-     earning rows: value = dollars × pct / 100, pct = rate × cpp
+     earning rows: value = dollars × pct / 100, pct = rate × cpp − card fee
+       (2.5% on utilities unless the person said their utility charges none)
      E = Σ earning rows, U = Σ counted benefits, F = Σ card fees
      net = E + U − F; plan.best.value.net = walletValue(plan.wallet).net
      no credit counted above its face value, no bucket spend routed twice
@@ -11,7 +12,7 @@
 import { readFileSync } from "node:fs";
 import { buildPlan } from "../src/engine/v5/plan.js";
 import { walletValue } from "../src/engine/v5/methodology.js";
-import { cardFee } from "../src/engine/v5/value.js";
+import { cardFee, cardFeePct } from "../src/engine/v5/value.js";
 import { BY_ID } from "../src/data/cards/index.js";
 import { normalizeProfile, annualSpend } from "../src/engine/profileDefaults.js";
 import { STRATEGIES, evaluateStrategy, strategyWallet } from "../src/engine/v5/strategies.js";
@@ -41,7 +42,8 @@ function audit(id, raw) {
     let routed = 0;
     for (const r of list) {
       rows++;
-      if (!near(r.pct, r.rate * r.cpp, 0.001)) bad(id, `${bucket}/${r.cardId} pct ≠ rate × cpp`, r.pct, r.rate * r.cpp);
+      const want = r.rate * r.cpp - cardFeePct(bucket, p);
+      if (!near(r.pct, want, 0.001)) bad(id, `${bucket}/${r.cardId} pct ≠ rate × cpp − card fee`, r.pct, want);
       if (!near(r.value, (r.dollars * r.pct) / 100, 0.05)) bad(id, `${bucket}/${r.cardId} value ≠ dollars × pct`, r.value, (r.dollars * r.pct) / 100);
       if (r.dollars < 0 || r.pct < 0) bad(id, `${bucket}/${r.cardId} negative`, r.dollars, r.pct);
       routed += r.dollars; earned += r.value;

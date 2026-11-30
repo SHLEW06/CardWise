@@ -2,95 +2,105 @@
 
 # CardWise
 
-**A personalized credit-card wallet planner. It finds the set of cards that pays you the most after fees, based on how you actually spend, travel and redeem.**
+**The credit-card wallet that pays you the most after fees, worked out from how you actually spend, travel and redeem.**
 
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)](https://react.dev)
 [![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)](https://vitejs.dev)
-[![Vitest](https://img.shields.io/badge/Vitest-2%2C074%20tests%20passing-6E9F18?logo=vitest&logoColor=white)](#testing)
+[![Vitest](https://img.shields.io/badge/Vitest-2%2C153%20tests%20passing-6E9F18?logo=vitest&logoColor=white)](#testing)
 [![Firebase Hosting](https://img.shields.io/badge/Firebase-Hosting-FFCA28?logo=firebase&logoColor=black)](https://credit-card-optimizer-19762.web.app)
 [![Held-out simulation](https://img.shields.io/badge/held--out%20simulation-5%2C000%20people%2C%200%20safety%20violations-2ea44f)](#simulations-and-validation)
+[![Math audit](https://img.shields.io/badge/math%20audit-412%20plans%2C%200%20mismatches-2ea44f)](#simulations-and-validation)
 
-**[Try it live](https://credit-card-optimizer-19762.web.app)**  |  [How it works](#how-recommendations-work)  |  [Validation](#simulations-and-validation)  |  [Methodology](docs/METHODOLOGY.md)
+**[Try it live](https://credit-card-optimizer-19762.web.app)** &nbsp;·&nbsp; [How it works](#how-recommendations-work) &nbsp;·&nbsp; [Validation](#simulations-and-validation) &nbsp;·&nbsp; [Methodology](docs/METHODOLOGY.md)
 
-<img src="docs/assets/readme/home.webp" alt="CardWise home screen: Your cards pay you $754 a year, with a score and next move" width="860" />
+<br />
+
+<img src="docs/assets/readme/home.webp" alt="CardWise Home: Your cards pay you $829 a year, after fees, 55% of your best wallet, with the two cards held shown as a stack" width="900" />
 
 </div>
 
-CardWise is not a "best cards" list. It asks how you spend, where you fly from, which hotels you use and which perks you would really use. Then it builds the set of cards that earns you the most, after annual fees.
+<br />
 
-- **Only real value counts.** A $300 credit for something you would never buy counts as $0. A perk you would only try if it were free also counts as $0.
-- **Points are valued the way you would use them,** through the airline or hotel partner you would transfer to, not a generic average.
-- **Hotel credits count only what they save you.** Each one is valued against what you would pay for a hotel anyway.
-- **Every number shows its math,** from the earning on each category to each benefit and fee.
-- **Runs in your browser.** There are no AI calls and the app needs no account.
+CardWise is not a "best cards" list. It asks how you spend, where you fly from, which hotels you use and which perks you would really use, then builds the set of cards that earns you the most **after annual fees**, and tells you the one thing to do next.
 
-## Table of contents
+|   |   |
+| --- | --- |
+| **Only real value counts** | A $300 credit for something you would never buy counts as $0. A perk you would only try if it were free also counts as $0. |
+| **Points at their real worth** | Valued through the airline or hotel partner you would transfer to, not a generic average. |
+| **You set the bar** | Tell it how many cards you are willing to manage. Each new card has to add more than your bar ($0, $25 or $75 a year) after its fee. |
+| **Every number shows its math** | Earning per category, each benefit, each fee. The next card's math adds up to its gain, to the dollar. |
+| **Private by design** | Runs in your browser with no account and no AI calls. Share links leave out your credit score, balance, APR and payment habits. |
 
-- [What it does](#what-it-does)
-- [How recommendations work](#how-recommendations-work)
-- [Hotel credits](#hotel-credits)
-- [Simulations and validation](#simulations-and-validation)
-- [Architecture](#architecture)
-- [Data sources and attribution](#data-sources-and-attribution)
-- [Privacy and security](#privacy-and-security)
-- [Getting started](#getting-started)
-- [Testing](#testing)
-- [Project structure](#project-structure)
-- [Roadmap and limitations](#roadmap-and-limitations)
-- [Disclaimer](#disclaimer)
+<br />
+
+## Contents
+
+[What it does](#what-it-does) · [The full survey](#the-full-survey-watch-your-wallet-being-built) · [How recommendations work](#how-recommendations-work) · [Hotel credits](#hotel-credits) · [Simulations and validation](#simulations-and-validation) · [Design](#design) · [Architecture](#architecture) · [Data sources](#data-sources-and-attribution) · [Privacy and security](#privacy-and-security) · [Getting started](#getting-started) · [Testing](#testing) · [Project structure](#project-structure) · [Limitations](#roadmap-and-limitations)
 
 ## What it does
 
-The whole site opens on first visit with example strategies, so you can look around before answering anything. Take the survey (Quick, about 2 minutes, or Thorough, about 6) and every screen switches to your own numbers. The screenshots below use a synthetic example profile.
+The whole site is open on the first visit, so you can look around before answering anything. Start with the **quick survey** right on the front page (8 questions, about a minute) or the **full survey** (11 steps, about 6 minutes). Either way, every screen then switches to your own numbers. The screenshots use a synthetic example profile.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/readme/welcome.webp" alt="Welcome screen on first visit" /><br /><b>Welcome.</b> Browse cards, simulate a wallet or see the hotel credits before answering any question.</td>
-    <td width="50%"><img src="docs/assets/readme/home.webp" alt="Home screen with yearly value and score" /><br /><b>Home.</b> What your cards pay you a year, your score against the best possible wallet, and your next move.</td>
+    <td width="50%" valign="top"><img src="docs/assets/readme/welcome.webp" alt="Front page: two ways to start, the quick survey here or the full survey" /><br /><b>Two ways to start.</b> The quick survey on the front page, with your wallet building beside it, or the full survey for the sharpest answer.</td>
+    <td width="50%" valign="top"><img src="docs/assets/readme/home-next-move.webp" alt="Your next move: Get the Bilt Palladium, +$276 a year, beside the best card for each category" /><br /><b>Your next move.</b> One card, one gain number, the reason from its biggest category and the math behind it. Beside it, the best card for every category, with a note wherever a cap cuts a card off.</td>
   </tr>
   <tr>
-    <td><img src="docs/assets/readme/wallet-lab.webp" alt="Wallet Lab showing four cards with earning, credits and fees" /><br /><b>Wallet Lab.</b> The best wallet for you, from your current cards or from scratch. Add or remove a card and every number changes. Shows which card to use where, and what to cancel or downgrade.</td>
-    <td><img src="docs/assets/readme/explore.webp" alt="Explore screen ranking cards by value to you" /><br /><b>Explore.</b> The card catalog, ranked by what each card would add to your wallet after its fee.</td>
+    <td valign="top"><img src="docs/assets/readme/hotels.webp" alt="Hotels: beach, resort and city stays with a stay calculator" /><br /><b>Hotels.</b> Pick a stay, the nights and a nightly price. See what the best hotel card on the market earns against your best card, booked direct.</td>
+    <td valign="top"><img src="docs/assets/readme/wallet-lab.webp" alt="Wallet Lab showing each card with its earning, credits and fees" /><br /><b>Wallet Lab.</b> Add or drop a card and every number moves. Which card to use where, and what to cancel or downgrade.</td>
   </tr>
   <tr>
-    <td><img src="docs/assets/readme/card-detail.webp" alt="Card detail: Would add 124 dollars a year" /><br /><b>Card detail.</b> "Why this card?", the benefits you would use, nice extras and the full math.</td>
-    <td><img src="docs/assets/readme/strategies.webp" alt="Strategies: card sets ranked for you" /><br /><b>Strategies.</b> Ready-made card sets (for example the Chase Trifecta or Amex Gold + Platinum), each valued for you. One tap sends a strategy to Wallet Lab or your plan.</td>
+    <td valign="top"><img src="docs/assets/readme/explore.webp" alt="Explore: cards ranked by what they would add for you" /><br /><b>Explore</b> (inside Wallet Lab). The catalog of 130 cards from 18 issuers, ranked by what each would add to your wallet after its fee.</td>
+    <td valign="top"><img src="docs/assets/readme/card-detail.webp" alt="Card detail: Bilt Palladium would add about $309 a year" /><br /><b>Card detail.</b> "Why this card?", the benefits you would use, nice extras and the full math.</td>
   </tr>
   <tr>
-    <td><img src="docs/assets/readme/checkout.webp" alt="Checkout: best card for a Starbucks purchase" /><br /><b>Checkout.</b> Which card to use for a purchase right now, plus the best card you do not have.</td>
-    <td><img src="docs/assets/readme/hotels-map.webp" alt="Luxury hotels directory" /><br /><b>Luxury hotels.</b> Where The Edit, Fine Hotels + Resorts and The Hotel Collection credits apply, with a map.</td>
+    <td valign="top"><img src="docs/assets/readme/strategies.webp" alt="Strategies: card sets ranked for you" /><br /><b>Strategies.</b> Ready-made card sets (the Chase Trifecta, Amex Gold + Platinum and more), each valued for you. One tap sends one to Wallet Lab.</td>
+    <td valign="top"><img src="docs/assets/readme/checkout.webp" alt="Checkout: best card for a Starbucks purchase" /><br /><b>Checkout.</b> Which card to use for a purchase right now, plus the best card you don't have. <b>Offers</b> sits in the same tab.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/assets/readme/hotels-map.webp" alt="Luxury hotel directory with The Edit, Fine Hotels + Resorts and The Hotel Collection" /><br /><b>Luxury hotels.</b> Where The Edit, Fine Hotels + Resorts and The Hotel Collection credits apply, with a map.</td>
+    <td valign="top"><img src="docs/assets/readme/home.webp" alt="Home with Yearly and Monthly toggle and the share of your best wallet" /><br /><b>Home.</b> What your cards pay you, in a year or a month, and how close you are to your best wallet.</td>
   </tr>
 </table>
 
-Other screens: **Offers** (your bank card offers in one place, through the optional local connector and Chrome extension), **Your plan** (a card-by-card timeline for now and after your spending changes, following issuer rules such as Chase 5/24) and **Profile**.
+Five tabs: **Home**, **Checkout** (with Offers), **Wallet Lab** (with Explore), **Luxury hotels** and **Strategies**, plus **Profile** behind the avatar.
 
 <p align="center">
   <img src="docs/assets/readme/wallet-lab-add-card.gif" alt="Animated: adding a Sapphire Preferred beside a Freedom Unlimited in Wallet Lab" width="640" /><br />
-  <sub>Wallet Lab: add a card and the whole wallet re-values. Here a Sapphire Preferred lets an existing Freedom Unlimited's points transfer, worth about $107 a year more for this example traveler, after the $95 fee.</sub>
+  <sub>Wallet Lab: add a card and the whole wallet re-values.</sub>
 </p>
 
 <details>
-<summary><b>Phone layout</b> (390 px wide)</summary>
-
+<summary><b>On a phone</b> (390 px wide)</summary>
+<br />
 <table>
   <tr>
-    <td><img src="docs/assets/readme/phone-welcome.webp" alt="Welcome on a phone" width="260" /></td>
+    <td><img src="docs/assets/readme/phone-welcome.webp" alt="Front page on a phone" width="260" /></td>
     <td><img src="docs/assets/readme/phone-home.webp" alt="Home on a phone" width="260" /></td>
     <td><img src="docs/assets/readme/hotels-phone.webp" alt="Hotels on a phone" width="260" /></td>
   </tr>
 </table>
 
+One column, 20 px margins and a five-tab bottom bar that clears the home indicator.
+
 </details>
+
+## The full survey: watch your wallet being built
+
+<img src="docs/assets/readme/survey-live.webp" alt="The full survey's spending step with the live wallet beside it: $728 a year, three cards, and a log of how each answer changed it" width="900" />
+
+Beside every question of the full survey sits **your wallet so far**: the best set of cards for your answers, its value a year after fees, and a running log of how each answer changed it ("Spending +$728 a year · added Wells Fargo Autograph…"). Drag a spending slider and the wallet re-plans as you move it. The engine runs in a Web Worker, debounced to 150 ms, so the page never stutters. On a phone a one-line summary rides in the sticky header.
 
 ## How recommendations work
 
 For any set of cards, CardWise works out:
 
 ```
-value = earning + benefits you would use - annual fees - what a basic 2% card would earn
+value = earning + benefits you would use − annual fees − what a basic 2% card would earn
 ```
 
-An exact optimizer searches the catalog (130 cards from 18 issuers) for the wallet with the highest value, within your fee limit and card-count comfort. All screens read one shared plan (`src/engine/v5/plan.js`), so Home, Wallet Lab and the survey results never disagree. Skipped answers count cautiously and appear as editable "We assumed..." chips. A "Your plan depends on..." line names the unanswered question that would change the plan most.
+An exact branch-and-bound optimizer searches the catalog for the wallet with the highest value, within your fee limit, and only adds a new card if it clears **your bar for a new card** ("How many cards are you willing to manage?": as many as pay off = $0, a few = $25, keep it simple = $75; skipped = $25). Every screen reads one shared plan (`src/engine/v5/plan.js`), so Home, Wallet Lab and the survey never disagree. Skipped answers count cautiously and appear as editable "We assumed…" chips, and "Your plan depends on…" names the unanswered question that would change the plan most.
 
 ### Decision flow
 
@@ -105,186 +115,184 @@ flowchart TD
     F -- "No, score under 600" --> G["Ask: can you afford a refundable deposit?"]
     G --> G1["Yes: no fee secured card, else a next step"]
     F -- "Yes" --> H["Exact optimizer: best wallet by net value"]
-    H --> I["Practical rules"]
+    H --> H1["Each new card must clear your bar: 0, 25 or 75 dollars a year"]
+    H1 --> I["Practical rules"]
     I --> I1["Foundation card first if you hold no catch-all"]
     I1 --> I2["Prefer a catch-all in a near tie, 25 dollars a year or less"]
     I2 --> I3["Skipped rewards goal keeps Chase points flexible"]
-    I3 --> J["Order applications: foundation first, Chase first only where 5 over 24 can bind"]
+    I3 --> J["Order applications: one every 6 months, foundation first"]
     J --> K["Shared plan: keep, get next, later, skip"]
     D --> K
     G1 --> K
-    K --> L["Home, Wallet Lab, Strategies, Explore, Checkout"]
+    K --> L["Home, Wallet Lab, Strategies, Explore, Checkout, Hotels"]
 ```
 
-1. **Eligibility first.** A card you could not be approved for is never recommended. Student cards go only to students, waitlisted cards are never applications, and Chase cards are skipped at 5 or more new cards in 24 months.
-2. **Balance-carrier guard.** If you carry a balance (45% in the Federal Reserve SHED survey), no annual-fee card is recommended, no new application is suggested, and the first step is paying down the balance.
+1. **Eligibility first.** A card you couldn't be approved for is never recommended. Student cards go only to students, waitlisted cards are never applications, and Chase cards are skipped at 5 or more new cards in 24 months.
+2. **Balance-carrier guard.** If you carry a balance (45% of people in the Federal Reserve SHED survey), no annual-fee card and no new application are suggested, and the first step is paying it down.
 3. **Deposit question.** Under a 600 score (or no history) with no eligible unsecured card, CardWise asks whether you can afford a refundable deposit before suggesting a secured card.
-4. **Practical rules** (`src/engine/v5/practical.js`). The optimizer maximizes modeled net value, but a careful adviser would sometimes choose differently when the numbers are close. Three rules, all capped at a flat $25 a year of modeled value:
-   - Start with a **foundation card**: a no-fee everyday card (at least 1.5% back on everything, or a better-valued no-fee card for you).
-   - Order for **Chase 5/24 only when it can bind.**
-   - Prefer a **catch-all** over a category card in a near-tie, since a category card depends on spending estimates and on remembering which card to use.
-
-   A fourth rule keeps the Chase Ultimate Rewards ecosystem open when the rewards goal was skipped.
-5. **Timeline.** Cards are ordered so the foundation card comes first and issuer limits are respected, with a "now" step and a "later" step after your spending changes.
+4. **Your bar for a new card.** Each new card must add more than your bar a year, after its fee. A Chase card that uses a 5/24 slot you need adds $50 to it, and a big loan 12–24 months away adds $250 (one within 12 months holds new cards until after it).
+5. **Utility card fees.** Most utilities charge about 2.5% to pay by card, so utilities are paid from the bank unless a card earns more than the fee. A Profile switch ("My utility doesn't charge a card fee") removes it.
+6. **Practical rules** (`src/engine/v5/practical.js`). When the numbers are close, a careful adviser sometimes chooses differently: a no-fee **foundation card** first, **Chase 5/24** ordering only when it can bind, and a **catch-all** over a category card in a near tie. All are capped at $25 a year of modeled value.
+7. **Timeline.** One new card every 6 months, foundation first, held until after a big loan: card 1 now, card 2 in 6 months.
 
 <details>
 <summary><b>Methodology deep dive: formulas and modeling choices</b></summary>
 
-- **Earning.** Each spending category goes to the card with the highest net return (rate x value per point in this wallet), respecting caps. Overflow falls to the next best card.
-- **Benefits.** Face value x how likely you are to use it, from your own habit answers. "Would start if free" counts $0. Lounges, Global Entry, CLEAR and protections are de-duplicated across a wallet.
-- **Points.** Valued through the transfer partner you would use. For people who chose travel, fly 4 or more times a year and named no partner, points that can transfer are valued at a conservative 1.1 cents (Flying Blue, reachable from Chase, Amex, Citi, Capital One, Bilt and Wells Fargo). It shows in "We assumed..." and can be changed.
-- **Hotel credits.** A credit C is valued as `clamp(C - nights x max(0, P - B), 0, C)`, where B is what you would pay a night anyway and P is the hotel's realistic price (your saved quote, a dated program price or a public-rate estimate). An estimate adds an 8% portal markup and 15% taxes and fees, both editable. Each credit's own rules apply: half-year periods, minimum nights (including dated changes) and separate stays. Credits across your cards share the hotel nights you actually have.
-- **Fees.** Steady-state annual fee plus any required membership, plus an application cost for each new card.
+- **Earning.** An exact linear program routes each spending category across your cards at their net return (rate × value per point in this wallet, minus any card fee), respecting caps and pick-your-category rules. Overflow falls to the next best card.
+- **Benefits.** Face value × how likely you are to use it, from your own habit answers. "Would start if free" counts $0. Lounges, Global Entry, CLEAR and protections are de-duplicated across a wallet.
+- **Points.** Valued through the transfer partner you would use. For people who chose travel, fly 4+ times a year and named no partner, points that can transfer are valued at a conservative 1.1¢ (Flying Blue, reachable from Chase, Amex, Citi, Capital One, Bilt and Wells Fargo). It shows in "We assumed…" and can be changed.
+- **Hotel credits.** A credit C is valued as `clamp(C − nights × max(0, P − B), 0, C)`, where B is what you would pay a night anyway and P is the hotel's realistic price (your saved quote, a dated program price or a public-rate estimate). Each credit's own rules apply: half-year periods, minimum nights and separate stays.
+- **Fees.** Steady-state annual fee plus any required membership. New cards must also clear your bar.
 
-The full method, every modeling default and each estimate it relies on: **[docs/METHODOLOGY.md](docs/METHODOLOGY.md)**. The practical rules and their before-and-after numbers: **[docs/PRACTICAL_RULES_REPORT.md](docs/PRACTICAL_RULES_REPORT.md)**.
+The full method and every modeling default: **[docs/METHODOLOGY.md](docs/METHODOLOGY.md)**. The practical rules with before-and-after numbers: **[docs/PRACTICAL_RULES_REPORT.md](docs/PRACTICAL_RULES_REPORT.md)**.
 
 </details>
 
 ## Hotel credits
 
-Two premium cards include hotel credits that only work at specific programs. CardWise values them with one shared hotel-credit engine and the same rules the issuers state, with the issuer page and the date each was read recorded in the card data.
+Two premium cards carry hotel credits that only work at specific programs. CardWise values them with one shared hotel-credit engine, using the rules each issuer states, with the issuer page and the date it was read recorded in the card data.
 
 | Card | Credit | Where it applies | Rules modeled |
 | --- | --- | --- | --- |
 | Chase Sapphire Reserve | **$500** The Edit credit | The Edit (Chase) | $250 per prepaid stay of 2+ nights, two stays a year |
 | Chase Sapphire Reserve | **$250** Select Hotels credit (2026 only) | Select Hotels | Prepaid, 2+ nights, ends 2026-12-31 |
-| Amex Platinum | **$600** Lodging Credit | Fine Hotels + Resorts, The Hotel Collection, prepaid Airbnb Luxe via Amex Travel | $300 January-June and $300 July-December. The Hotel Collection and Airbnb Luxe need 2+ nights. Fine Hotels + Resorts needs 2+ nights from 2027-01-01. |
+| Amex Platinum | **$600** Lodging Credit | Fine Hotels + Resorts, The Hotel Collection, prepaid Airbnb Luxe via Amex Travel | $300 January–June and $300 July–December. The Hotel Collection and Airbnb Luxe need 2+ nights; Fine Hotels + Resorts needs 2+ nights from 2027-01-01. |
 
-A credit is worth what it saves you, not its face value. A $300 credit at a $500-a-night hotel is not worth $300 to someone who usually pays $200 a night. The **Luxury hotels** tab lists the properties in each program (names, cities and map positions only), so you can see where a credit would apply. Mark a hotel "I'd stay here", "Too expensive" or "Not my style" and the credits re-value.
+A credit is worth what it saves you, not its face value: a $300 credit at a $500-a-night hotel is not worth $300 to someone who usually pays $200. The **Luxury hotels** tab lists each program's properties (names, cities and map positions only); mark one "I'd stay here", "Too expensive" or "Not my style" and the credits re-value.
 
 ## Simulations and validation
 
-CardWise is tested at three levels, and each result below is reproducible from the repo.
+Each result below is reproducible from the repository.
 
 | Check | Population | Result |
 | --- | --- | --- |
-| Test suite | 131 files | **2,074 tests passing** |
-| Math audit | 412 plans recomputed from their parts | **0 mismatches** across 2,857 earning rows and 780 strategy valuations |
-| Training personas | 200 hand-written profiles, plus 200 known-answer replays and 12 balance carriers | Every changed plan documented |
+| Test suite | 140 files | **2,153 tests passing** |
+| Math audit | 412 plans recomputed from their parts | **0 mismatches** across 2,773 earning rows and 780 strategy valuations |
+| Training personas | 200 hand-written profiles, 200 known-answer replays and 12 balance carriers | Every changed plan documented |
 | Held-out population | **5,000** synthetic people drawn from U.S. distributions | **0** violations on all 8 safety checks |
 
 <details open>
 <summary><b>Held-out population: 5,000 people the planner never saw during tuning</b></summary>
+<br />
 
-The practical rules and earlier fixes were tuned while looking at the 200 hand-written personas, so those 200 are a *training set*. To check the planner on people it had not been tuned on, `scripts/simulate-population.mjs` draws a synthetic population (seed 20261126). Credit bands come from Experian, the share carrying a balance (45%) from the Federal Reserve's SHED survey, and spending by income quintile from the BLS Consumer Expenditure Survey. Card share of each category, renting, travel frequency, subscriptions, cards held and skipped questions are labelled assumptions.
+The rules were tuned while looking at the 200 hand-written personas, so those are a *training set*. `scripts/simulate-population.mjs` draws a separate synthetic population (seed 20261126). Credit bands come from Experian, the share carrying a balance (45%) from the Federal Reserve's SHED survey, and spending by income quintile from the BLS Consumer Expenditure Survey. Card share of each category, renting, travel, subscriptions, cards held and skipped questions are labelled assumptions.
 
-**Safety checks, all 5,000 people:** balance carriers given an annual-fee card 0, balance carriers told to apply 0, carriers whose first step is not paying down 0, ineligible new cards 0, student cards for non-students 0, waitlisted cards as applications 0, plans whose totals do not add up 0, first-card seekers left with no card and no next step 0.
-
-**What people are told to apply for first:**
+**Safety checks, all 5,000 people:** balance carriers given an annual-fee card **0** · told to apply **0** · first step not paying down **0** · ineligible new cards **0** · student cards for non-students **0** · waitlisted cards as applications **0** · plans whose totals don't add up **0** · first-card seekers left with no next step **0**.
 
 ```mermaid
-pie showData title First application, held-out population (5,000 people)
-    "No new application" : 66.3
-    "Wells Fargo Active Cash" : 13.3
-    "Amex Blue Cash Everyday" : 7.1
-    "Chase Freedom Rise" : 5.3
-    "All other cards" : 8.0
+pie showData title First application, held-out population (percent of 5,000)
+    "No new application" : 57.1
+    "Wells Fargo Active Cash" : 13.4
+    "Amex Blue Cash Everyday" : 8.2
+    "Chase Freedom Rise" : 6.2
+    "US Bank Altitude Go" : 5.6
+    "All other cards" : 9.5
 ```
 
-"No new application" covers balance carriers (45% of the population, told to pay down first), the deposit question, and people whose current cards already beat every addition after its application cost.
-
-**Annual fees rise with income**, as they should: premium cards are recommended where spending and travel pay for them.
+"No new application" covers balance carriers (45% of the population, told to pay down first), the deposit question, and people whose current cards already beat every addition by more than their bar.
 
 ```mermaid
 xychart-beta
-    title "Average annual fees in the plan, by income quintile (USD per year)"
+    title "Average annual fees in the plan, by income quintile (USD a year)"
     x-axis ["Q1 lowest", "Q2", "Q3", "Q4", "Q5 highest"]
-    y-axis "USD per year" 0 --> 50
-    bar [13, 21, 28, 31, 45]
+    y-axis "USD a year" 0 --> 40
+    bar [18, 20, 23, 26, 33]
 ```
-
-**Average net value by life-stage segment** (USD per year, after fees):
 
 ```mermaid
 xychart-beta
-    title "Average net value per year, by segment"
+    title "Average net value a year after fees, by life stage (USD)"
     x-axis ["Student", "Rebuilding", "Retiree", "Young pro", "Family", "Mid-career", "Frequent traveler"]
-    y-axis "USD per year" 0 --> 900
-    bar [178, 217, 402, 434, 553, 562, 835]
+    y-axis "USD a year" 0 --> 900
+    bar [189, 232, 440, 465, 584, 590, 867]
 ```
 
-**Wallet size recommended** (number of people, of 5,000):
-
-```mermaid
-xychart-beta
-    title "Cards in the recommended wallet (people out of 5,000)"
-    x-axis ["0", "1", "2", "3", "4", "5", "6"]
-    y-axis "People" 0 --> 1500
-    bar [800, 1464, 1233, 962, 419, 104, 18]
-```
+Fees rise with income, as they should: premium cards are recommended where spending and travel pay for them.
 
 </details>
 
 <details open>
-<summary><b>Do the practical rules help? Training vs held-out, against an oracle</b></summary>
+<summary><b>The bar for a new card: $0, $25 or $75</b></summary>
+<br />
 
-People misjudge their own spending, so each person is re-run 10 times with an independent lognormal error per category (sigma 0.35, about plus or minus 35%). The wallet recommended from the *stated* numbers is valued on the *true* numbers. An oracle that knows the true spending finds the best possible wallet, which gives the regret.
+The same 5,000 people at each answer to "How many cards are you willing to manage?", with the same random draws, so the columns compare person by person (`node scripts/population/thresholds.mjs`).
 
-| Measure | Held-out (5,000) | Training (200) |
-| --- | --- | --- |
-| Plans the practical rules change | 46 (0.9%) | 9 (4.5%) |
-| Realized net / year, rules on | $472 | $666 |
-| Realized net / year, rules off (pure modeled optimum) | $472 | $667 |
-| Rules on minus off, per person per year | -$0.12 | -$0.41 |
-| Average regret vs oracle, rules on | $3.80 | $11.41 |
-| Average regret vs oracle, rules off | $3.71 | $11.08 |
-| Promised minus realized (optimizer's curse) | $2 | $3 |
-| Plan changes after a 5% re-estimate of spending | 1.4% | 7.5% |
+| Measure | As many as pay off ($0) | A few ($25, default) | Keep it simple ($75) |
+| --- | ---: | ---: | ---: |
+| Average net a year | $503 | $502 | $481 |
+| Rewards earned a year | $485 | $484 | $465 |
+| Cards per person | 2.48 | 2.46 | 2.03 |
+| New cards per person | 1.42 | 1.40 | 0.98 |
+| Told to apply for a card | 43.3% | 42.9% | 37.2% |
+| Realized net when true spending differs (±35%) | $501 | $500 | $479 |
+| Regret against an oracle | $2.55 | $2.66 | $5.67 |
+| Wallet changes when spending is re-entered (±5%) | 3.1% | 3.0% | 2.8% |
+| Plans that differ from the default | 2.4% | — | 25.7% |
+| Safety violations | 0 | 0 | 0 |
 
-```mermaid
-xychart-beta
-    title "Average regret vs oracle, rules on (USD per person per year)"
-    x-axis ["Held-out 5,000", "Training 200"]
-    y-axis "USD" 0 --> 12
-    bar [3.8, 11.41]
-```
-
-```mermaid
-xychart-beta
-    title "Plans that flip after a 5 percent spending re-estimate (percent)"
-    x-axis ["Held-out 5,000", "Training 200"]
-    y-axis "Percent of plans" 0 --> 8
-    bar [1.4, 7.5]
-```
-
-**Reading it honestly:**
-
-- **The practical rules are value-neutral.** Under spending error they cost cents per person per year (-$0.12 held-out), and they change about 1 plan in 100. The simulation does not show a dollar gain from them. They stay for reasons it does not price: one simple card is easier to use correctly than several category cards, approval is easier, and Chase points keep the Sapphire upgrade path open.
-- **The training personas over-represent edge cases.** The rules fire about 5x as often on the 200 hand-written personas as on the population, regret against the oracle is about 3x higher, and plans flip about 5x as often after a small re-estimate. They are good stress tests but not a representative sample. Population-level conclusions should come from the held-out run.
-- **The optimizer's curse is small:** a few dollars a year, so recommended values are not materially inflated by picking the best of several noisy estimates.
-
-**Limits of the simulation.** Spending error is modeled per category and independently, so correlated error (for example, everything overstated) and behaviour (using the wrong card at checkout) are not modeled. Approval is modeled by score bands and issuer rules, not by bank underwriting. The population's segment mix, subscriptions and held cards are assumptions; the credit, balance and spending distributions are sourced.
+Going from $25 to $0 changes few plans and adds about one card where it does (+$22 a year). Going to $75 changes about a quarter of plans: about 1.7 fewer cards where it does, for $84 a year less. That is the trade the person chose.
 
 </details>
 
 <details>
-<summary><b>What the held-out run found and fixed</b></summary>
+<summary><b>Do the practical rules help? Training vs held-out, against an oracle</b></summary>
+<br />
 
-1. **A 580-599 credit gap.** Secured cards were offered only below 580, but the cheapest unsecured starter cards need 600, so people at 580-599 got no card and no next step. The secured cutoff now equals the starter threshold (600).
-2. **Travel-goal points valued as cash.** Someone in Seattle or Atlanta who chose travel points saw every Chase or Capital One point as cash, because their inferred home airline was not a direct partner. Points that can transfer are now valued at a conservative 1.1 cents for people who chose travel.
-3. **Existing Costco members penalised.** The extra margin for taking on a paid membership was also applied to people who already pay for Costco. It now applies only to new memberships.
+People misjudge their own spending, so each person is re-run 10 times with an independent lognormal error per category (σ = 0.35, about ±35%). The wallet recommended from the *stated* numbers is valued on the *true* numbers, and an oracle that knows the true spending gives the regret.
 
-Details: [docs/POPULATION_SIMULATION.md](docs/POPULATION_SIMULATION.md). Raw numbers: [docs/population-simulation-results.json](docs/population-simulation-results.json) and [docs/simulation-results.json](docs/simulation-results.json) (the 200 personas).
+| Measure | Held-out (5,000) | Training (200) |
+| --- | ---: | ---: |
+| Plans the practical rules change | 37 (0.7%) | 7 (3.5%) |
+| Realized net a year, rules on | $500 | $708 |
+| Realized net a year, rules off | $500 | $709 |
+| Rules on minus off, per person per year | −$0.04 | −$0.34 |
+| Average regret vs oracle, rules on | $2.66 | $3.98 |
+| Average regret vs oracle, rules off | $2.63 | $3.80 |
+| Promised minus realized (optimizer's curse) | $2 | $4 |
+| Wallet changes after a ±5% re-estimate of spending | 3.0% | 1.5% |
 
-**Dataset for your own analysis:** [docs/data/ml/](docs/data/ml/README.md) has one CSV row per synthetic person (5,000 × 57 columns: features, recommendation, Monte Carlo outcomes), 50,000 per-draw rows, and the 200 training personas in the same format. Regenerate with `node scripts/population/export.mjs`.
+**Reading it honestly**
+
+- **The practical rules are value-neutral.** Under spending error they cost cents per person per year and change fewer than 1 plan in 100. They stay for reasons the simulation doesn't price: one simple card is easier to use correctly, approval is easier, and Chase points keep the Sapphire upgrade path open.
+- **The training personas are edge-case heavy.** The rules fire about 5× as often on them, and regret is about 1.5× higher. They are good stress tests, but population conclusions come from the held-out run.
+- **The optimizer's curse is small:** a few dollars a year, so recommended values aren't materially inflated by picking the best of several noisy estimates.
+
+**Limits.** Spending error is modeled per category and independently, so correlated error and checkout behaviour aren't modeled. Approval is modeled by score bands and issuer rules, not bank underwriting.
+
+Details: [docs/POPULATION_SIMULATION.md](docs/POPULATION_SIMULATION.md). Raw numbers: [docs/population-simulation-results.json](docs/population-simulation-results.json), [docs/population-thresholds-results.json](docs/population-thresholds-results.json). Dataset for your own analysis: [docs/data/ml/](docs/data/ml/README.md).
 
 </details>
 
 <details>
 <summary><b>Math audit and reproduction commands</b></summary>
+<br />
 
-`npm run audit:math` recomputes 412 plans from their parts (the 200 original profiles, 200 known-answer replays and 12 balance carriers). It checks that earning = the sum of its rows, benefits = the sum of counted benefits, fees = the sum of fees and net = earning + benefits - fees; that the plan net equals the shared wallet valuation; that no credit is counted above face value; that no spending category is routed twice; and that strategy figures match the wallet valuation. Result: 0 mismatches.
+`npm run audit:math` recomputes 412 plans from their parts (the 200 original profiles, 200 known-answer replays and 12 balance carriers). It checks that each earning row is dollars × rate × point value minus any card fee; that earning, benefits and fees each equal the sum of their parts and net = earning + benefits − fees; that the plan's net equals the shared wallet valuation; that no credit is counted above face value; that no spending is routed twice; and that strategy figures match the wallet valuation. Result: 0 mismatches.
 
 ```bash
-node scripts/simulate.mjs              # the 200 training personas, their replays and 12 balance carriers
-node scripts/simulate-population.mjs   # the 5,000-person held-out population
-node scripts/population/report.mjs     # the report tables
-npm run audit:math                     # recompute 412 plans from their parts
+node scripts/simulate.mjs                 # the 200 training personas, replays and balance carriers
+node scripts/simulate-population.mjs      # the 5,000-person held-out population
+node scripts/population/thresholds.mjs    # the same population at a $0 / $25 / $75 bar
+node scripts/population/report.mjs        # the report tables
+npm run audit:math                        # recompute 412 plans from their parts
 ```
 
-More: [docs/AUDIT_FIX_REPORT.md](docs/AUDIT_FIX_REPORT.md), [docs/simulations.md](docs/simulations.md).
-
 </details>
+
+## Design
+
+The **Champagne** design: a warm charcoal ground, ivory type and one champagne accent, used in only four places: the next move's gain, the primary button, the progress bar and the active tab.
+
+| | |
+| --- | --- |
+| **Type** | Inter Tight 400 / 500 / 600, tabular figures on every amount |
+| **Palette** | `#1C1A17` ground · `#23201C` panels · `#F0EBE2` ink · `#D6CFC3` body · `#ADA496` muted · `#DCC6A0` accent |
+| **Shape** | 2 px corners on photos and buttons, 10 px on card art; no gradients, glows or blur |
+| **Layout** | Phone: one column and a five-tab bottom bar. Laptop (768 px+): top navigation and a 1200 px grid |
+| **Motion** | 150 ms opacity and transform only, and none at all under "reduce motion" |
+| **Access** | Real buttons and labels, `aria-expanded` / `aria-pressed`, 44 px touch targets, a 2 px focus ring, text contrast of at least 4.5:1 |
+
+Photos are from Pexels, cropped to 3:2 and served as WebP at 600 and 1200 px ([credits](public/images/CREDITS.md)). Card art is never shown wider than its natural size ([images still to replace](docs/card-art-todo.md)).
 
 ## Architecture
 
@@ -296,6 +304,7 @@ flowchart LR
         O --> P["Shared plan: plan.js"]
         P --> U["Screens: Home, Wallet Lab, Explore, Strategies, Checkout, Hotels"]
         D[("Card catalog, point values, hotel data")] --> O
+        W["Web Worker: what-if plans"] -.-> P
     end
     subgraph Local["Your machine (optional)"]
         X["Chrome extension"] --> C["Local connector: Node + Playwright"]
@@ -304,18 +313,18 @@ flowchart LR
     B["Your bank's own site"] --- X
     C --> B
     F["Firebase: Hosting, Auth, Firestore, Functions"] --- Browser
-    U -. "Offers tab" .-> C
-    X -. "offers you choose" .-> C
+    U -. "Offers" .-> C
 ```
 
-- **Engine** (`src/engine/v5/`) is framework-free and pure: valuation, optimizer, plan and explanation logic. React screens only render what the shared plan decides.
-- **Data** (`src/data/`) holds the card catalog, point values, transfer partners, airports, perk habits and hotels.
-- **Connector and extension** are optional. They bring your bank's card-linked offers into the Offers tab.
-- **Firebase** serves the static build from Hosting and handles sign-in and saved profiles.
+- **Engine** (`src/engine/v5/`): framework-free and pure. Valuation, exact routing, optimizer, plan and explanations. `homeModel.js` turns a plan into what Home and Hotels show.
+- **Web Worker** (`plan.worker.js`): reruns the plan off the main thread for "Try another spend" and the full survey's live wallet.
+- **Data** (`src/data/`): the card catalog, point values, transfer partners, airports, perk habits and hotels.
+- **Connector and extension:** optional. They bring your bank's card-linked offers into Offers.
+- **Firebase:** serves the static build and handles sign-in and saved profiles.
 
 ## Data sources and attribution
 
-Card terms come from each issuer's own pages; every credit records the page it was read from and the date. Full text and licences are in **[docs/THIRD_PARTY.md](docs/THIRD_PARTY.md)**.
+Card terms come from each issuer's own pages; every credit records the page it was read from and the date. Full text and licences: **[docs/THIRD_PARTY.md](docs/THIRD_PARTY.md)**.
 
 | Data | Source | Use |
 | --- | --- | --- |
@@ -323,31 +332,33 @@ Card terms come from each issuer's own pages; every credit records the page it w
 | Credit score bands | Experian, 2025 FICO score distribution | Held-out simulation |
 | Share carrying a balance | Federal Reserve, Economic Well-Being of U.S. Households (SHED) | Simulation and balance-carrier guard |
 | Spending by income quintile | BLS Consumer Expenditure Survey 2024 | Simulation |
-| Airline routes | US DOT BTS T-100 Segment (All Carriers), 2025-09 to 2026-08, public domain | Airline inference from your airport |
+| Utility card fees | Published utility payment fees (sources in [METHODOLOGY.md](docs/METHODOLOGY.md)) | The 2.5% utilities default |
+| Airline routes | US DOT BTS T-100 Segment, 2025-09 to 2026-08, public domain | Airline inference from your airport |
 | Store brands | [name-suggestion-index](https://github.com/osmlab/name-suggestion-index), BSD-3-Clause | Checkout search |
-| Nearby stores, geocoding | OpenStreetMap contributors (Overpass and Nominatim), ODbL | Checkout "Near me", hotel map positions |
-| Hotel program lists | AwardHelper (awardhelper.com) and edithotelsearch.com, **facts only** | Luxury hotels tab |
+| Nearby stores, geocoding | OpenStreetMap contributors (Overpass and Nominatim), ODbL | Checkout "Near me", hotel map |
+| Hotel program lists | AwardHelper and edithotelsearch.com, **facts only** | Luxury hotels |
 | Premium hotel nightly rates | nextcard city guides (dated snapshots, 10 cities) | Valuing hotel credits |
-| Hotel photographs | Wikimedia Commons, with author and licence credit shown in the app | Five property photos |
-| Fonts | Fontshare (Boska, Switzer), Google Fonts (Archivo, SIL OFL 1.1) | Self-hosted |
+| Photographs | [Pexels](public/images/CREDITS.md) (stays, spending categories); Wikimedia Commons (five property photos, credited in the app) | Home, Hotels |
+| Fonts | Inter Tight via @fontsource (SIL OFL 1.1) | Self-hosted |
 | Card images | Issuers' artwork, to identify each card in this non-commercial project | Profile can switch to CardWise's own designed faces |
 
 <details>
-<summary><b>Hotel directory: what is and is not published</b></summary>
+<summary><b>Hotel directory: what is and isn't published</b></summary>
+<br />
 
-The Hotels tab lists every hotel in The Edit (Chase Sapphire Reserve), Fine Hotels + Resorts and The Hotel Collection (Amex), so cardholders can see where those credits apply. The public build holds **facts only**: each property's name, city, country, region, program memberships and coordinates. It does not include prices, perk text, issuer property URLs or any workbook. A test (`src/__tests__/hotelPublicBoundary.test.js`) fails if the public file gains any other field.
-
-Attribution shown in the tab footer: "List via AwardHelper (awardhelper.com)", "Edit list via edithotelsearch.com" and "Geocoding (c) OpenStreetMap contributors (Nominatim, ODbL)". Written permission from AwardHelper and edithotelsearch is still outstanding; on a takedown request, the affected entries are removed and the build is regenerated. Hotel prices are dated planning observations, not issuer portal quotes. Amex Travel and Chase are not scraped, because their terms prohibit automated access.
+The directory lists every hotel in The Edit (Chase Sapphire Reserve), Fine Hotels + Resorts and The Hotel Collection (Amex), so cardholders can see where those credits apply. The public build holds **facts only**: name, city, country, region, programs and coordinates. No prices, perk text, issuer URLs or workbook; a test (`src/__tests__/hotelPublicBoundary.test.js`) fails if any other field appears. Written permission from AwardHelper and edithotelsearch is still outstanding; on a takedown request the entries are removed and the build regenerated. Amex Travel and Chase are not scraped, because their terms prohibit automated access.
 
 </details>
 
 ## Privacy and security
 
 - **Your answers stay in your browser** unless you sign in, in which case your profile is saved to your own Firebase account.
-- **Your bank login happens on your bank's own page.** The connector never sees or stores a password, only an encrypted session (AES-256-GCM, per user and per bank). The Chrome extension never runs on a sign-in page, has no cookie access, keeps only the last 4 digits a page shows, and its permission is `storage` only.
-- **The connector token never ships in the web bundle.** `npm run build` runs `scripts/check-dist-secrets.mjs` after the build and fails if `dist/` contains the connector token name or any nonempty `.env.local` value.
-- **Local files stay local.** `.env` files and the large personal hotel lists are git-ignored and never part of the public build.
-- Rotate the connector token and vault key with `npm run keys`. More in [connector/README.md](connector/README.md) and [extension/README.md](extension/README.md).
+- **Share links leave out the private parts:** no credit score, balance, APR or payment behavior. Whoever opens the link sees those as assumptions; your own link still reopens with your answers.
+- **Your bank login happens on your bank's own page.** The connector never sees or stores a password, only an encrypted session (AES-256-GCM, per user and per bank). The Chrome extension never runs on a sign-in page, has no cookie access, keeps only the last 4 digits a page shows, and asks only for `storage`.
+- **The connector token never ships in the web bundle.** After every build, `scripts/check-dist-secrets.mjs` fails if `dist/` contains the token name or any nonempty `.env.local` value. Rotate the token and vault key with `npm run keys`.
+- **Local files stay local.** `.env` files and the large personal hotel lists are git-ignored.
+
+More in [connector/README.md](connector/README.md) and [extension/README.md](extension/README.md).
 
 ## Getting started
 
@@ -358,14 +369,13 @@ npm install
 npm run dev            # http://localhost:5173
 ```
 
-The public build uses a research-based hotel database plus the facts-only program directory. Larger personal hotel lists load on `npm run dev` only if you have generated them locally (`npm run hotel-db`); they are git-ignored.
+Optional bank-offer sync: `npm run dev:all` starts the app and the local connector ([connector/README.md](connector/README.md)); then load [extension/](extension/README.md) unpacked in Chrome.
 
-Optional bank-offer sync: `npm run dev:all` starts the app and the local connector (see [connector/README.md](connector/README.md)), then load [extension/](extension/README.md) unpacked in Chrome.
-
-Deploy: `npm run build && firebase deploy --only hosting`.
+Deploy: `npm run deploy` (build, secret scan, `firebase deploy`).
 
 <details>
 <summary><b>All npm scripts</b></summary>
+<br />
 
 | Script | What it does |
 | --- | --- |
@@ -380,76 +390,65 @@ Deploy: `npm run build && firebase deploy --only hosting`.
 | `npm run test:connector` | Connector tests, including a mock-bank login, sync and add flow |
 | `npm run test:all` | All three suites |
 | `npm run audit:math` | Recompute 412 plans from their parts |
-| `npm run audit:cards` | Card data audit |
-| `npm run audit:v7c` | Card audit, v7c checks |
+| `npm run audit:cards`, `audit:v7c` | Card data audits |
 | `npm run golden` | Golden-profile report |
 | `npm run connector` | Start the connector alone |
 | `npm run keys` | Rotate the connector token, keeping its vault key |
-| `npm run calibrate` | Connector bank-page calibration |
-| `npm run extension:calibrations` | Sync calibrations into the extension |
+| `npm run calibrate`, `extension:calibrations` | Connector bank-page calibration |
 | `npm run art`, `art:missing`, `art:fetch`, `art:sources` | Card-art manifest and sources |
-| `npm run fonts` | Download the self-hosted fonts |
-| `npm run brands` | Rebuild store brands from name-suggestion-index |
-| `npm run routes` | Rebuild airline routes from BTS T-100 |
-| `npm run hotels` | Rebuild premium hotel prices |
-| `npm run hotel-db` | Build the local personal hotel database |
-| `npm run hotels:public` | Rebuild the facts-only program hotel list |
-| `node scripts/simulate.mjs` | Run the 200 training personas |
-| `node scripts/simulate-population.mjs` | Run the 5,000-person held-out population |
-| `node scripts/readme/shoot.mjs` | Re-take the README screenshots (needs the dev server and Chrome) |
-| `node scripts/readme/gif.mjs` | Re-record the Wallet Lab clip (needs ffmpeg) |
+| `npm run brands` · `routes` · `hotels` · `hotel-db` · `hotels:public` | Rebuild store brands, airline routes and hotel data |
+| `node scripts/simulate-population.mjs` | The 5,000-person held-out population |
+| `node scripts/population/thresholds.mjs` | The population at a $0 / $25 / $75 bar |
+| `node scripts/readme/shoot.mjs` | Retake the README screenshots (dev server and Chrome) |
+| `node scripts/screens/champagne.mjs` | Home and Hotels at 390×844 and 1440×900 |
 
 </details>
 
 ## Testing
 
 ```bash
-npm test                  # 131 files, 2,074 tests: engine, UI and the 200-persona regressions
+npm test                  # 140 files, 2,153 tests: engine, UI and the 200-persona regressions
 npm run test:extension    # Chrome extension
 npm run test:connector    # connector, incl. a full login, sync and add flow against a mock bank
-npm run test:all          # everything above
 npm run audit:math        # 412 plans recomputed from their parts, 0 mismatches
-node scripts/simulate.mjs             # 200 training personas
-node scripts/simulate-population.mjs  # 5,000-person held-out population
 ```
 
-The connector tests use Chrome (`CHROME_CHANNEL=chrome` by default). Some hotel-workbook tests skip themselves on a fresh clone because the local-only workbook is not in the repository.
+On a busy machine, `npx vitest run --maxWorkers=4` keeps the slowest engine tests inside their time limits. The connector tests use Chrome (`CHROME_CHANNEL=chrome` by default). Some hotel-workbook tests skip themselves on a fresh clone because the local-only workbook isn't in the repository.
 
 ## Project structure
 
 ```
 src/
-  engine/v5/     valuation, optimizer, practical rules, plan, hotel credits (framework-free)
-  engine/        shared profile defaults, scoring and legacy helpers
-  data/          card catalog (cards/), point values, transfer partners, airports, perk habits, hotels
-  components/    React UI (v5 shell and survey, v7 screens: Welcome, Strategies, Hotels, ...)
-  state/         profile persistence (local first, Firestore when signed in)
-  firebase/      auth and Firestore wiring
-  styles/        CSS
-  __tests__/     Vitest suites
-connector/       local bank-offer connector (Node, Playwright, encrypted vault, mock bank)
-extension/       Chrome extension for Amex and Chase offers
-functions/       Firebase Functions
-scripts/         builders, audits, simulations, screenshot tools
-  population/    held-out population generator and report
-  readme/        README screenshot and clip scripts
-docs/            methodology, simulation reports, audit reports, third-party data notes
-  assets/readme/ README images
-firebase.json    Hosting config (serves dist/, SPA rewrite, immutable cache for js and css)
+  engine/v5/       valuation, routing, optimizer, practical rules, plan, hotel credits,
+                   homeModel (Home and Hotels), plan.worker (what-if plans)
+  engine/          shared profile defaults and helpers
+  data/            card catalog (cards/), point values, partners, airports, perk habits, hotels
+  components/
+    champagne/     Home, Hotels, next move, categories, card stack, live wallet
+    v5/ v6/ v7/    shell, survey, Wallet Lab, Explore, Checkout, Strategies, card detail
+  state/           profile persistence (local first, Firestore when signed in)
+  styles/          CSS (champagne.css is the current design layer)
+  __tests__/       Vitest suites
+public/images/     Pexels photos (hotels/, categories/) and CREDITS.md
+connector/         local bank-offer connector (Node, Playwright, encrypted vault, mock bank)
+extension/         Chrome extension for Amex and Chase offers
+functions/         Firebase Functions
+scripts/           builders, audits, simulations (population/), screenshots (readme/, screens/)
+docs/              methodology, simulation and audit reports, README images (assets/readme/)
 ```
 
 ## Roadmap and limitations
 
 - **Modeled, not guaranteed.** Values depend on the spending and habits you enter and on dated point values and credit terms. Skipped answers are assumed conservatively and listed.
-- **Approval is a model.** It uses score bands and issuer rules such as Chase 5/24, not bank underwriting.
-- **Hotel prices are snapshots.** They are dated planning observations, not live quotes. A live price source with authorized access is not wired in.
-- **Hotel list permissions.** Written permission from the two list sites is still outstanding (see the hotel directory note above).
-- **Simulation scope.** Correlated spending error and checkout behaviour are not modeled, and the population's segment mix is an assumption.
-- **U.S. cards only,** and the catalog is a snapshot (130 cards, 18 issuers).
-- **Bank offers** need the local connector or the Chrome extension, which are optional and run on your machine.
+- **Approval is a model** of score bands and issuer rules such as Chase 5/24, not bank underwriting.
+- **Hotel prices are snapshots**, dated planning observations rather than live quotes. The Hotels stay calculator uses the prices you pick.
+- **Card art:** 98 of the 114 issuer images are under 600 px wide and show small on a laptop ([list](docs/card-art-todo.md)).
+- **Hotel list permissions** from the two list sites are still outstanding.
+- **U.S. cards only**, from a snapshot catalog (130 cards, 18 issuers).
+- **Bank offers** need the optional local connector or Chrome extension.
 
 ## Disclaimer
 
-CardWise is a personal project, not financial advice. Card terms, credits and point values change often, so always check the issuer's current terms before applying. Card images are the issuers' artwork, used only to identify each card in this non-commercial project.
+CardWise is a personal project, not financial advice. Card terms, credits and point values change often, so check the issuer's current terms before applying. Card images are the issuers' artwork, used only to identify each card in this non-commercial project.
 
-*Personal project, 2026.*
+<sub>Personal project, 2026.</sub>

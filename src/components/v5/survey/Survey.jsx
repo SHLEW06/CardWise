@@ -36,6 +36,8 @@ import { monthLabel } from "../../../engine/v5/lab.js";
 import { cardDisplayName } from "../../../data/cardNames.js";
 import { STEP_DEFS, stepsFor, draftFrom, MODES } from "../../../state/surveyAnswers.js";
 import { saveV5Profile } from "../../../state/v5Profile.js";
+import LiveWallet, { LiveWalletLine, useWalletLog } from "../../champagne/LiveWallet.jsx";
+import { usePlanSummary } from "../../../state/useTrySpend.js";
 
 /* The v6 survey (docs/REDESIGN_SPEC.md §19): Quick (2 min) or Thorough
    (6 min); every question optional with a default; progress shown; Back
@@ -66,6 +68,11 @@ export default function Survey({ initialProfile, initialStepId = null, editOnly 
   });
   const id = mode ? steps[i] : "mode";
   const last = steps.length - 1;
+  /* The live wallet (Champagne): the engine reruns in a worker as answers
+     change, so the wallet is seen being built, spending slider included. */
+  const showLive = id !== "mode" && id !== "reveal";
+  const preview = usePlanSummary(showLive ? d : null);
+  const log = useWalletLog(preview.result, STEP_DEFS.find((s) => s.id === id)?.title || "");
   const headRef = useRef(null);
 
   useEffect(() => { headRef.current?.focus({ preventScroll: true }); window.scrollTo?.({ top: 0 }); }, [id]);
@@ -86,7 +93,7 @@ export default function Survey({ initialProfile, initialStepId = null, editOnly 
   };
 
   return (
-    <div className="survey">
+    <div className={`survey${showLive ? " has-live" : ""}`}>
       <Backdrop slot="survey" />
       <div className="survey-top">
         <div className="survey-bar">
@@ -97,6 +104,7 @@ export default function Survey({ initialProfile, initialStepId = null, editOnly 
         <div className="survey-progress" role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={steps.length || 1} aria-valuenow={mode ? i + 1 : 0}>
           <span style={{ width: `${mode ? ((i + 1) / steps.length) * 100 : 4}%` }} />
         </div>
+        {showLive && <LiveWalletLine preview={preview} log={log} />}
       </div>
 
       <section key={id} className={`survey-step step-${id}`} aria-labelledby="survey-q">
@@ -106,6 +114,7 @@ export default function Survey({ initialProfile, initialStepId = null, editOnly 
           <Step id={id} d={d} set={set} mode={mode} headRef={headRef} onEdit={(step) => setI(Math.max(0, steps.indexOf(step)))} />
         )}
       </section>
+      {showLive && <LiveWallet preview={preview} log={log} />}
 
       {id !== "mode" && (
         <div className="survey-foot">
