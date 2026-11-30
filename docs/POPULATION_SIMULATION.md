@@ -1,6 +1,6 @@
 # Held-out population simulation
 
-Run 2026-11-27, seed 20261126: 5,000 synthetic people, 206s. Reproduce with `node scripts/simulate-population.mjs` and `node scripts/population/report.mjs`.
+Run 2026-11-29, seed 20261126: 5,000 synthetic people, 307s. Reproduce with `node scripts/simulate-population.mjs` and `node scripts/population/report.mjs`.
 
 ## Why
 
@@ -31,14 +31,14 @@ People misjudge their own spending, so each person is re-run 10 times. In every 
 
 | Measure | Held-out population | 200 training personas |
 | --- | --- | --- |
-| Plans the practical rules change | 52 (1%) | 11 (5.5%) |
-| Realized net / year, rules on | $490 | $695 |
-| Realized net / year, rules off (pure modeled optimum) | $491 | $695 |
-| Rules on − off, per person per year | −$0.13 | −$0.37 |
-| Average regret vs oracle, rules on | $5.77 | $14.25 |
-| Average regret vs oracle, rules off | $5.71 | $13.96 |
-| Promised − realized (optimizer's curse) | $2 | $3 |
-| Plan changes after a ±5% re-estimate of spending | 2.4% | 9% |
+| Plans the practical rules change | 37 (0.7%) | 7 (3.5%) |
+| Realized net / year, rules on | $500 | $708 |
+| Realized net / year, rules off (pure modeled optimum) | $500 | $709 |
+| Rules on − off, per person per year | −$0.04 | −$0.34 |
+| Average regret vs oracle, rules on | $2.66 | $3.98 |
+| Average regret vs oracle, rules off | $2.63 | $3.8 |
+| Promised − realized (optimizer's curse) | $2 | $4 |
+| Plan changes after a ±5% re-estimate of spending | 3% | 1.5% |
 
 **Reading it:**
 - **Spending error does not justify the practical rules on its own, and they barely cost anything.** They change about 1 plan in 100 held-out people, and the cost under spending error is cents per person per year. Each swap is capped at $25/yr by design. Their case rests on things this model does not price: one simple card is easier to use correctly than several category cards, approval is easier, and Chase points keep the Sapphire upgrade path open. They stay for those reasons, not because the simulation shows a dollar gain.
@@ -55,42 +55,65 @@ People misjudge their own spending, so each person is re-run 10 times. In every 
 
 | First application | Share |
 | --- | --- |
-| no new application | 65.7% |
-| active-cash | 12.5% |
-| amex-bce | 6.8% |
-| freedom-rise | 5.3% |
-| usb-altitude-go | 1.6% |
-| usb-cash-plus | 1.6% |
-| costco-citi | 1.6% |
-| citi-double-cash | 0.8% |
-| bilt-palladium | 0.6% |
-| wf-autograph | 0.6% |
-| delta-gold | 0.4% |
-| usb-altitude-connect | 0.4% |
+| no new application | 57.1% |
+| active-cash | 13.4% |
+| amex-bce | 8.2% |
+| freedom-rise | 6.2% |
+| usb-altitude-go | 5.6% |
+| usb-cash-plus | 2.2% |
+| costco-citi | 1.8% |
+| usb-altitude-connect | 1.4% |
+| citi-double-cash | 0.9% |
+| savor-one | 0.4% |
+| boa-customized | 0.4% |
+| delta-gold | 0.3% |
 
-"No new application" covers balance carriers (45% of the population, told to pay down first), the deposit question, and people whose current cards already beat every addition after its application cost.
+"No new application" covers balance carriers (45% of the population, told to pay down first), the deposit question, and people whose current cards already beat every addition by more than the person's bar for a new card ($25 a year unless they chose otherwise).
+
+## The bar for a new card ("How many cards are you willing to manage?")
+
+Run 2026-11-29, seed 20261126: the same 5,000 people at each answer, with the same random draws, so the columns compare person by person (446s). Reproduce with `node scripts/population/thresholds.mjs`. "As many as pay off" = $0, "A few" = $25 (also the default when the question is skipped), "Keep it simple" = $75. Each new card in a plan has to add more than the bar a year after its fee.
+
+| Measure | $0 | $25 | $75 |
+| --- | --- | --- | --- |
+| Average net / year (stated spending) | $503 | $502 | $481 |
+| Average rewards earned / year | $485 | $484 | $465 |
+| Average annual fees / year | $24 | $24 | $21 |
+| Cards per person (whole wallet) | 2.48 | 2.46 | 2.03 |
+| New cards per person | 1.42 | 1.40 | 0.98 |
+| People told to apply for a card | 43.3% | 42.9% | 37.2% |
+| Realized net / year (true spending ±35%) | $501 | $500 | $479 |
+| Average regret vs oracle (3,000 draws) | $2.55 | $2.66 | $5.67 |
+| Wallet changes when spending is re-entered (±5%, 1,000 people) | 3.1% | 3.0% | 2.8% |
+| First application changes when spending is re-entered | 1.8% | 1.7% | 1.7% |
+| Plans that differ from the $25 default | 2.4% | — | 25.7% |
+| Where they differ: net / year vs $25 | $22 | — | −$84 |
+| Where they differ: cards vs $25 | +1.03 | — | −1.66 |
+| Safety violations (all checks) | 0 | 0 | 0 |
+
+The oracle uses the same bar as the plan, so regret measures only the cost of not knowing true spending. Moving from $25 to $0 changes few plans and adds about one card where it does. Moving to $75 changes about a quarter of plans: it drops marginal cards and gives up some yearly net for a simpler wallet, which is the trade the person chose.
 
 ## By segment
 
 | Segment | People | Average net / year | Pay balance first | Most common first applications |
 | --- | --- | --- | --- | --- |
-| retiree | 801 | $419 | 44.8% | no new application 71.2%; active-cash 11.5%; amex-bce 8.1%; usb-altitude-go 1.6% |
-| mid-career | 994 | $583 | 44.9% | no new application 66.1%; active-cash 13.8%; amex-bce 8.4%; usb-cash-plus 2.2% |
-| young-professional | 922 | $451 | 44.4% | no new application 64%; active-cash 12.8%; amex-bce 7.4%; freedom-rise 5.2% |
-| family | 1084 | $578 | 46.5% | no new application 68.2%; active-cash 13.5%; amex-bce 5.9%; costco-citi 3% |
-| frequent-traveler | 394 | $875 | 41.4% | no new application 59.9%; active-cash 12.4%; amex-bce 6.9%; wf-autograph 3.6% |
-| student | 399 | $179 | 44.4% | no new application 54.4%; freedom-rise 29.1%; active-cash 9.5%; amex-bce 4.8% |
-| rebuilding | 406 | $219 | 46.8% | no new application 68.5%; freedom-rise 14%; active-cash 11.6%; amex-bce 3.7% |
+| retiree | 801 | $440 | 44.8% | no new application 56.4%; active-cash 13.1%; amex-bce 10.2%; usb-altitude-go 8.7% |
+| mid-career | 994 | $590 | 44.9% | no new application 57.9%; active-cash 14.4%; amex-bce 9.5%; usb-altitude-go 5% |
+| young-professional | 922 | $465 | 44.4% | no new application 56.1%; active-cash 14.2%; amex-bce 8.8%; freedom-rise 6.2% |
+| family | 1084 | $584 | 46.5% | no new application 59.1%; active-cash 14.9%; amex-bce 7.4%; usb-altitude-go 6.3% |
+| frequent-traveler | 394 | $867 | 41.4% | no new application 54.6%; active-cash 12.2%; amex-bce 6.9%; usb-altitude-go 4.1% |
+| student | 399 | $189 | 44.4% | no new application 50.6%; freedom-rise 29.3%; active-cash 9.5%; amex-bce 6.3% |
+| rebuilding | 406 | $232 | 46.8% | no new application 61.6%; freedom-rise 15.5%; active-cash 10.8%; amex-bce 4.9% |
 
 ## Annual fees by income quintile
 
 | Quintile | People | Plans with an annual fee | Average fees / year |
 | --- | --- | --- | --- |
-| Q1 | 928 | 7% | $12 |
-| Q2 | 1024 | 10.5% | $17 |
-| Q3 | 1097 | 12% | $22 |
-| Q4 | 1103 | 14% | $23 |
-| Q5 | 848 | 16.3% | $31 |
+| Q1 | 928 | 8.3% | $18 |
+| Q2 | 1024 | 11.2% | $20 |
+| Q3 | 1097 | 13% | $23 |
+| Q4 | 1103 | 15.6% | $26 |
+| Q5 | 848 | 17.7% | $33 |
 
 Fees rise with income, as they should: premium cards are recommended where spending and travel pay for them.
 

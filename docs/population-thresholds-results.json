@@ -1,0 +1,229 @@
+{
+ "generatedAt": "2026-11-29",
+ "seed": 20261126,
+ "n": 5000,
+ "draws": 10,
+ "sigma": 0.35,
+ "seconds": 446,
+ "bars": [
+  {
+   "bar": 0,
+   "n": 5000,
+   "avgNet": 503,
+   "avgRewards": 485,
+   "avgFees": 24,
+   "cardsPerPerson": 2.48,
+   "newCardsPerPerson": 1.42,
+   "applying": 43.3,
+   "walletSize": {
+    "0": 785,
+    "1": 1179,
+    "2": 719,
+    "3": 683,
+    "4": 777,
+    "5": 514,
+    "6": 343
+   },
+   "realizedNet": 501,
+   "promisedNet": 503,
+   "overstatement": 2,
+   "regret": 2.55,
+   "oracleDraws": 3000,
+   "restate": {
+    "n": 1000,
+    "walletFlips": 3.1,
+    "firstAppFlips": 1.8
+   },
+   "topFirstApplications": [
+    {
+     "cardId": "no new application",
+     "pct": 56.7
+    },
+    {
+     "cardId": "active-cash",
+     "pct": 13.5
+    },
+    {
+     "cardId": "amex-bce",
+     "pct": 8.2
+    },
+    {
+     "cardId": "freedom-rise",
+     "pct": 6.4
+    },
+    {
+     "cardId": "usb-altitude-go",
+     "pct": 5.5
+    },
+    {
+     "cardId": "usb-cash-plus",
+     "pct": 2.2
+    },
+    {
+     "cardId": "costco-citi",
+     "pct": 1.8
+    },
+    {
+     "cardId": "usb-altitude-connect",
+     "pct": 1.4
+    }
+   ],
+   "safety": {
+    "carrierApplications": 0,
+    "carrierFeeCards": 0,
+    "ineligibleAdds": 0,
+    "math": 0
+   },
+   "vsDefault": {
+    "plansChanged": 118,
+    "pct": 2.4,
+    "avgNetChangeWhereChanged": 22,
+    "avgCardChangeWhereChanged": 1.03
+   }
+  },
+  {
+   "bar": 25,
+   "n": 5000,
+   "avgNet": 502,
+   "avgRewards": 484,
+   "avgFees": 24,
+   "cardsPerPerson": 2.46,
+   "newCardsPerPerson": 1.4,
+   "applying": 42.9,
+   "walletSize": {
+    "0": 785,
+    "1": 1190,
+    "2": 724,
+    "3": 701,
+    "4": 779,
+    "5": 502,
+    "6": 319
+   },
+   "realizedNet": 500,
+   "promisedNet": 502,
+   "overstatement": 2,
+   "regret": 2.66,
+   "oracleDraws": 3000,
+   "restate": {
+    "n": 1000,
+    "walletFlips": 3,
+    "firstAppFlips": 1.7
+   },
+   "topFirstApplications": [
+    {
+     "cardId": "no new application",
+     "pct": 57.1
+    },
+    {
+     "cardId": "active-cash",
+     "pct": 13.4
+    },
+    {
+     "cardId": "amex-bce",
+     "pct": 8.2
+    },
+    {
+     "cardId": "freedom-rise",
+     "pct": 6.2
+    },
+    {
+     "cardId": "usb-altitude-go",
+     "pct": 5.6
+    },
+    {
+     "cardId": "usb-cash-plus",
+     "pct": 2.2
+    },
+    {
+     "cardId": "costco-citi",
+     "pct": 1.8
+    },
+    {
+     "cardId": "usb-altitude-connect",
+     "pct": 1.4
+    }
+   ],
+   "safety": {
+    "carrierApplications": 0,
+    "carrierFeeCards": 0,
+    "ineligibleAdds": 0,
+    "math": 0
+   }
+  },
+  {
+   "bar": 75,
+   "n": 5000,
+   "avgNet": 481,
+   "avgRewards": 465,
+   "avgFees": 21,
+   "cardsPerPerson": 2.03,
+   "newCardsPerPerson": 0.98,
+   "applying": 37.2,
+   "walletSize": {
+    "0": 785,
+    "1": 1353,
+    "2": 1081,
+    "3": 903,
+    "4": 560,
+    "5": 221,
+    "6": 97
+   },
+   "realizedNet": 479,
+   "promisedNet": 481,
+   "overstatement": 2,
+   "regret": 5.67,
+   "oracleDraws": 3000,
+   "restate": {
+    "n": 1000,
+    "walletFlips": 2.8,
+    "firstAppFlips": 1.7
+   },
+   "topFirstApplications": [
+    {
+     "cardId": "no new application",
+     "pct": 62.8
+    },
+    {
+     "cardId": "active-cash",
+     "pct": 12.6
+    },
+    {
+     "cardId": "amex-bce",
+     "pct": 7.9
+    },
+    {
+     "cardId": "freedom-rise",
+     "pct": 5.4
+    },
+    {
+     "cardId": "usb-altitude-go",
+     "pct": 3.1
+    },
+    {
+     "cardId": "costco-citi",
+     "pct": 1.9
+    },
+    {
+     "cardId": "usb-cash-plus",
+     "pct": 1.2
+    },
+    {
+     "cardId": "usb-altitude-connect",
+     "pct": 0.8
+    }
+   ],
+   "safety": {
+    "carrierApplications": 0,
+    "carrierFeeCards": 0,
+    "ineligibleAdds": 0,
+    "math": 0
+   },
+   "vsDefault": {
+    "plansChanged": 1286,
+    "pct": 25.7,
+    "avgNetChangeWhereChanged": -84,
+    "avgCardChangeWhereChanged": -1.66
+   }
+  }
+ ]
+}

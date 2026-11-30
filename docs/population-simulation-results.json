@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-27",
+ "generatedAt": "2026-11-29",
  "seed": 20261126,
  "n": 5000,
  "sources": {
@@ -7,7 +7,7 @@
   "balances": "Federal Reserve, Economic Well-Being of U.S. Households in 2025 (SHED)",
   "spending": "BLS Consumer Expenditure Survey 2024, Table: quintiles of income before taxes"
  },
- "seconds": 206,
+ "seconds": 307,
  "test": {
   "label": "held-out population",
   "n": 5000,
@@ -49,76 +49,86 @@
    "firstApplication": [
     {
      "cardId": "no new application",
-     "count": 3287,
-     "pct": 65.7
+     "count": 2853,
+     "pct": 57.1
     },
     {
      "cardId": "active-cash",
-     "count": 627,
-     "pct": 12.5
+     "count": 670,
+     "pct": 13.4
     },
     {
      "cardId": "amex-bce",
-     "count": 341,
-     "pct": 6.8
+     "count": 409,
+     "pct": 8.2
     },
     {
      "cardId": "freedom-rise",
-     "count": 264,
-     "pct": 5.3
+     "count": 312,
+     "pct": 6.2
     },
     {
      "cardId": "usb-altitude-go",
-     "count": 82,
-     "pct": 1.6
+     "count": 278,
+     "pct": 5.6
     },
     {
      "cardId": "usb-cash-plus",
-     "count": 81,
-     "pct": 1.6
+     "count": 110,
+     "pct": 2.2
     },
     {
      "cardId": "costco-citi",
-     "count": 78,
-     "pct": 1.6
-    },
-    {
-     "cardId": "citi-double-cash",
-     "count": 38,
-     "pct": 0.8
-    },
-    {
-     "cardId": "bilt-palladium",
-     "count": 31,
-     "pct": 0.6
-    },
-    {
-     "cardId": "wf-autograph",
-     "count": 31,
-     "pct": 0.6
-    },
-    {
-     "cardId": "delta-gold",
-     "count": 22,
-     "pct": 0.4
+     "count": 91,
+     "pct": 1.8
     },
     {
      "cardId": "usb-altitude-connect",
-     "count": 22,
+     "count": 71,
+     "pct": 1.4
+    },
+    {
+     "cardId": "citi-double-cash",
+     "count": 47,
+     "pct": 0.9
+    },
+    {
+     "cardId": "savor-one",
+     "count": 21,
      "pct": 0.4
     },
     {
-     "cardId": "united-explorer",
+     "cardId": "boa-customized",
      "count": 18,
      "pct": 0.4
     },
     {
-     "cardId": "freedom-unlimited",
+     "cardId": "delta-gold",
+     "count": 17,
+     "pct": 0.3
+    },
+    {
+     "cardId": "wf-autograph",
+     "count": 17,
+     "pct": 0.3
+    },
+    {
+     "cardId": "bilt-palladium",
+     "count": 15,
+     "pct": 0.3
+    },
+    {
+     "cardId": "united-explorer",
      "count": 12,
      "pct": 0.2
     },
     {
      "cardId": "sw-plus",
+     "count": 12,
+     "pct": 0.2
+    },
+    {
+     "cardId": "citi-aa-platinum",
      "count": 11,
      "pct": 0.2
     },
@@ -128,37 +138,22 @@
      "pct": 0.2
     },
     {
-     "cardId": "citi-aa-platinum",
+     "cardId": "freedom-unlimited",
      "count": 9,
      "pct": 0.2
     },
     {
-     "cardId": "boa-customized",
-     "count": 8,
-     "pct": 0.2
-    },
-    {
-     "cardId": "savor-one",
-     "count": 7,
-     "pct": 0.1
-    },
-    {
-     "cardId": "one-key",
+     "cardId": "discover-student-chrome",
      "count": 5,
      "pct": 0.1
     },
     {
      "cardId": "hyatt",
-     "count": 4,
-     "pct": 0.1
-    },
-    {
-     "cardId": "discover-student-chrome",
      "count": 3,
      "pct": 0.1
     },
     {
-     "cardId": "bilt-blue",
+     "cardId": "one-key",
      "count": 2,
      "pct": 0
     },
@@ -173,88 +168,88 @@
      "pct": 0
     },
     {
+     "cardId": "bilt-blue",
+     "count": 1,
+     "pct": 0
+    },
+    {
      "cardId": "bilt-obsidian",
      "count": 1,
      "pct": 0
     },
     {
-     "cardId": "marriott-boundless",
-     "count": 1,
-     "pct": 0
-    },
-    {
-     "cardId": "csp",
+     "cardId": "marriott-brilliant",
      "count": 1,
      "pct": 0
     }
    ],
    "walletSize": {
-    "0": 786,
-    "1": 1462,
-    "2": 1190,
-    "3": 879,
-    "4": 474,
-    "5": 164,
-    "6": 45
+    "0": 785,
+    "1": 1190,
+    "2": 724,
+    "3": 701,
+    "4": 779,
+    "5": 502,
+    "6": 319
    },
-   "withCatchAll": 68.2,
+   "withCatchAll": 70.7,
    "firstCardSeekers": 617,
    "emptyForFirstCardSeekers": 89,
    "depositQuestion": 93,
    "feeByQuintile": {
     "Q1": {
      "n": 928,
-     "withFees": 7,
-     "avgFees": 12
+     "withFees": 8.3,
+     "avgFees": 18
     },
     "Q2": {
      "n": 1024,
-     "withFees": 10.5,
-     "avgFees": 17
+     "withFees": 11.2,
+     "avgFees": 20
     },
     "Q3": {
      "n": 1097,
-     "withFees": 12,
-     "avgFees": 22
+     "withFees": 13,
+     "avgFees": 23
     },
     "Q4": {
      "n": 1103,
-     "withFees": 14,
-     "avgFees": 23
+     "withFees": 15.6,
+     "avgFees": 26
     },
     "Q5": {
      "n": 848,
-     "withFees": 16.3,
-     "avgFees": 31
+     "withFees": 17.7,
+     "avgFees": 33
     }
    }
   },
   "practical": {
-   "plansChanged": 52,
-   "pct": 1
+   "plansChanged": 37,
+   "pct": 0.7
   },
   "monteCarlo": {
    "draws": 50000,
    "sigma": 0.35,
-   "realizedOn": 490,
-   "realizedOff": 491,
-   "realizedDiffPerPerson": -0.13,
+   "realizedOn": 500,
+   "realizedOff": 500,
+   "realizedDiffPerPerson": -0.04,
    "onBeatsOff": 0.3,
-   "ties": 99,
-   "promisedOn": 492,
-   "promisedOff": 492,
+   "ties": 99.3,
+   "promisedOn": 502,
+   "promisedOff": 502,
    "overstatementOn": 2,
    "overstatementOff": 2
   },
   "oracle": {
    "draws": 3000,
-   "regretOn": 5.77,
-   "regretOff": 5.71
+   "regretOn": 2.66,
+   "regretOff": 2.63
   },
   "stability": {
    "n": 1000,
-   "walletFlips": 2.4,
-   "firstAppFlips": 1.4
+   "walletFlips": 3,
+   "firstAppFlips": 1.7
   }
  },
  "train": {
@@ -298,13 +293,13 @@
    "firstApplication": [
     {
      "cardId": "active-cash",
-     "count": 92,
-     "pct": 46
+     "count": 94,
+     "pct": 47
     },
     {
-     "cardId": "no new application",
-     "count": 31,
-     "pct": 15.5
+     "cardId": "usb-altitude-go",
+     "count": 22,
+     "pct": 11
     },
     {
      "cardId": "freedom-rise",
@@ -312,49 +307,39 @@
      "pct": 8.5
     },
     {
+     "cardId": "no new application",
+     "count": 13,
+     "pct": 6.5
+    },
+    {
      "cardId": "citi-double-cash",
      "count": 11,
      "pct": 5.5
     },
     {
-     "cardId": "usb-altitude-go",
-     "count": 10,
-     "pct": 5
+     "cardId": "usb-cash-plus",
+     "count": 11,
+     "pct": 5.5
     },
     {
      "cardId": "bilt-blue",
-     "count": 9,
-     "pct": 4.5
-    },
-    {
-     "cardId": "usb-cash-plus",
-     "count": 5,
-     "pct": 2.5
-    },
-    {
-     "cardId": "wf-autograph",
-     "count": 4,
-     "pct": 2
-    },
-    {
-     "cardId": "costco-citi",
-     "count": 4,
-     "pct": 2
+     "count": 7,
+     "pct": 3.5
     },
     {
      "cardId": "usb-altitude-connect",
-     "count": 3,
-     "pct": 1.5
+     "count": 6,
+     "pct": 3
+    },
+    {
+     "cardId": "wf-autograph",
+     "count": 5,
+     "pct": 2.5
     },
     {
      "cardId": "united-explorer",
      "count": 3,
      "pct": 1.5
-    },
-    {
-     "cardId": "citi-aa-platinum",
-     "count": 2,
-     "pct": 1
     },
     {
      "cardId": "freedom-unlimited",
@@ -367,7 +352,17 @@
      "pct": 1
     },
     {
+     "cardId": "marriott-boundless",
+     "count": 2,
+     "pct": 1
+    },
+    {
      "cardId": "hyatt",
+     "count": 1,
+     "pct": 0.5
+    },
+    {
+     "cardId": "citi-aa-platinum",
      "count": 1,
      "pct": 0.5
     },
@@ -382,140 +377,136 @@
      "pct": 0.5
     },
     {
-     "cardId": "bilt-palladium",
-     "count": 1,
-     "pct": 0.5
-    },
-    {
-     "cardId": "marriott-boundless",
+     "cardId": "costco-citi",
      "count": 1,
      "pct": 0.5
     }
    ],
    "walletSize": {
     "0": 5,
-    "1": 105,
-    "2": 48,
-    "3": 29,
-    "4": 9,
-    "5": 4
+    "1": 52,
+    "2": 45,
+    "3": 71,
+    "4": 14,
+    "5": 9,
+    "6": 4
    },
-   "withCatchAll": 81,
+   "withCatchAll": 84.5,
    "firstCardSeekers": 130,
    "emptyForFirstCardSeekers": 5,
    "depositQuestion": 5,
    "feeByQuintile": {
     "Q?": {
      "n": 200,
-     "withFees": 17,
-     "avgFees": 36
+     "withFees": 18,
+     "avgFees": 38
     }
    }
   },
   "practical": {
-   "plansChanged": 11,
-   "pct": 5.5
+   "plansChanged": 7,
+   "pct": 3.5
   },
   "monteCarlo": {
    "draws": 2000,
    "sigma": 0.35,
-   "realizedOn": 695,
-   "realizedOff": 695,
-   "realizedDiffPerPerson": -0.37,
-   "onBeatsOff": 1.7,
-   "ties": 95.1,
-   "promisedOn": 698,
-   "promisedOff": 698,
-   "overstatementOn": 3,
-   "overstatementOff": 3
+   "realizedOn": 708,
+   "realizedOff": 709,
+   "realizedDiffPerPerson": -0.34,
+   "onBeatsOff": 0.9,
+   "ties": 97,
+   "promisedOn": 712,
+   "promisedOff": 713,
+   "overstatementOn": 4,
+   "overstatementOff": 4
   },
   "oracle": {
    "draws": 1000,
-   "regretOn": 14.25,
-   "regretOff": 13.96
+   "regretOn": 3.98,
+   "regretOff": 3.8
   },
   "stability": {
    "n": 200,
-   "walletFlips": 9,
-   "firstAppFlips": 3
+   "walletFlips": 1.5,
+   "firstAppFlips": 2.5
   }
  },
  "bySegment": {
   "retiree": {
    "n": 801,
-   "avgNet": 419,
+   "avgNet": 440,
    "payBalanceFirst": 44.8,
    "topFirst": [
-    "no new application 71.2%",
-    "active-cash 11.5%",
-    "amex-bce 8.1%",
-    "usb-altitude-go 1.6%"
+    "no new application 56.4%",
+    "active-cash 13.1%",
+    "amex-bce 10.2%",
+    "usb-altitude-go 8.7%"
    ]
   },
   "mid-career": {
    "n": 994,
-   "avgNet": 583,
+   "avgNet": 590,
    "payBalanceFirst": 44.9,
    "topFirst": [
-    "no new application 66.1%",
-    "active-cash 13.8%",
-    "amex-bce 8.4%",
-    "usb-cash-plus 2.2%"
+    "no new application 57.9%",
+    "active-cash 14.4%",
+    "amex-bce 9.5%",
+    "usb-altitude-go 5%"
    ]
   },
   "young-professional": {
    "n": 922,
-   "avgNet": 451,
+   "avgNet": 465,
    "payBalanceFirst": 44.4,
    "topFirst": [
-    "no new application 64%",
-    "active-cash 12.8%",
-    "amex-bce 7.4%",
-    "freedom-rise 5.2%"
+    "no new application 56.1%",
+    "active-cash 14.2%",
+    "amex-bce 8.8%",
+    "freedom-rise 6.2%"
    ]
   },
   "family": {
    "n": 1084,
-   "avgNet": 578,
+   "avgNet": 584,
    "payBalanceFirst": 46.5,
    "topFirst": [
-    "no new application 68.2%",
-    "active-cash 13.5%",
-    "amex-bce 5.9%",
-    "costco-citi 3%"
+    "no new application 59.1%",
+    "active-cash 14.9%",
+    "amex-bce 7.4%",
+    "usb-altitude-go 6.3%"
    ]
   },
   "frequent-traveler": {
    "n": 394,
-   "avgNet": 875,
+   "avgNet": 867,
    "payBalanceFirst": 41.4,
    "topFirst": [
-    "no new application 59.9%",
-    "active-cash 12.4%",
+    "no new application 54.6%",
+    "active-cash 12.2%",
     "amex-bce 6.9%",
-    "wf-autograph 3.6%"
+    "usb-altitude-go 4.1%"
    ]
   },
   "student": {
    "n": 399,
-   "avgNet": 179,
+   "avgNet": 189,
    "payBalanceFirst": 44.4,
    "topFirst": [
-    "no new application 54.4%",
-    "freedom-rise 29.1%",
+    "no new application 50.6%",
+    "freedom-rise 29.3%",
     "active-cash 9.5%",
-    "amex-bce 4.8%"
+    "amex-bce 6.3%"
    ]
   },
   "rebuilding": {
    "n": 406,
-   "avgNet": 219,
+   "avgNet": 232,
    "payBalanceFirst": 46.8,
    "topFirst": [
-    "no new application 68.5%",
-    "freedom-rise 14%",
-    "active-cash 11.6%",
-    "amex-bce 3.7%"
+    "no new application 61.6%",
+    "freedom-rise 15.5%",
+    "active-cash 10.8%",
+    "amex-bce 4.9%"
    ]
   }
  }

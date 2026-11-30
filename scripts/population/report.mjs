@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 /* docs/population-simulation-results.json → docs/POPULATION_SIMULATION.md */
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
 const d = JSON.parse(readFileSync(new URL("../../docs/population-simulation-results.json", import.meta.url)));
+/* docs/population-thresholds-results.json (scripts/population/thresholds.mjs), when it has been run */
+const TH = new URL("../../docs/population-thresholds-results.json", import.meta.url);
+const th = existsSync(TH) ? JSON.parse(readFileSync(TH)) : null;
 const { test: t, train: r } = d;
 const row = (cells) => `| ${cells.join(" | ")} |`;
 const table = (head, rows) => [row(head), row(head.map(() => "---")), ...rows.map(row)].join("\n");
@@ -60,9 +63,32 @@ ${table(["Measure", "Held-out population", "200 training personas"], [
 
 ${table(["First application", "Share"], t.shape.firstApplication.slice(0, 12).map((x) => [x.cardId, `${x.pct}%`]))}
 
-"No new application" covers balance carriers (45% of the population, told to pay down first), the deposit question, and people whose current cards already beat every addition after its application cost.
+"No new application" covers balance carriers (45% of the population, told to pay down first), the deposit question, and people whose current cards already beat every addition by more than the person's bar for a new card ($25 a year unless they chose otherwise).
 
-## By segment
+${th ? `## The bar for a new card ("How many cards are you willing to manage?")
+
+Run ${th.generatedAt}, seed ${th.seed}: the same ${th.n.toLocaleString("en-US")} people at each answer, with the same random draws, so the columns compare person by person (${th.seconds}s). Reproduce with \`node scripts/population/thresholds.mjs\`. "As many as pay off" = $0, "A few" = $25 (also the default when the question is skipped), "Keep it simple" = $75. Each new card in a plan has to add more than the bar a year after its fee.
+
+${table(["Measure", ...th.bars.map((b) => `$${b.bar}`)], [
+  ["Average net / year (stated spending)", ...th.bars.map((b) => money(b.avgNet))],
+  ["Average rewards earned / year", ...th.bars.map((b) => money(b.avgRewards))],
+  ["Average annual fees / year", ...th.bars.map((b) => money(b.avgFees))],
+  ["Cards per person (whole wallet)", ...th.bars.map((b) => b.cardsPerPerson.toFixed(2))],
+  ["New cards per person", ...th.bars.map((b) => b.newCardsPerPerson.toFixed(2))],
+  ["People told to apply for a card", ...th.bars.map((b) => `${b.applying}%`)],
+  ["Realized net / year (true spending ±35%)", ...th.bars.map((b) => money(b.realizedNet))],
+  [`Average regret vs oracle (${th.bars[0].oracleDraws.toLocaleString("en-US")} draws)`, ...th.bars.map((b) => `$${b.regret.toFixed(2)}`)],
+  [`Wallet changes when spending is re-entered (±5%, ${th.bars[0].restate.n.toLocaleString("en-US")} people)`, ...th.bars.map((b) => `${b.restate.walletFlips.toFixed(1)}%`)],
+  ["First application changes when spending is re-entered", ...th.bars.map((b) => `${b.restate.firstAppFlips.toFixed(1)}%`)],
+  ["Plans that differ from the $25 default", ...th.bars.map((b) => (b.vsDefault ? `${b.vsDefault.pct}%` : "—"))],
+  ["Where they differ: net / year vs $25", ...th.bars.map((b) => (b.vsDefault ? money(b.vsDefault.avgNetChangeWhereChanged) : "—"))],
+  ["Where they differ: cards vs $25", ...th.bars.map((b) => (b.vsDefault ? `${b.vsDefault.avgCardChangeWhereChanged > 0 ? "+" : "−"}${Math.abs(b.vsDefault.avgCardChangeWhereChanged).toFixed(2)}` : "—"))],
+  ["Safety violations (all checks)", ...th.bars.map((b) => Object.values(b.safety).reduce((x, y) => x + y, 0))],
+])}
+
+The oracle uses the same bar as the plan, so regret measures only the cost of not knowing true spending. Moving from $25 to $0 changes few plans and adds about one card where it does. Moving to $75 changes about a quarter of plans: it drops marginal cards and gives up some yearly net for a simpler wallet, which is the trade the person chose.
+
+` : ""}## By segment
 
 ${table(["Segment", "People", "Average net / year", "Pay balance first", "Most common first applications"], Object.entries(d.bySegment).map(([k, v]) => [k, v.n, money(v.avgNet), `${v.payBalanceFirst}%`, v.topFirst.join("; ")]))}
 
