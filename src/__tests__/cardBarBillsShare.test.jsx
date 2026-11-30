@@ -58,7 +58,7 @@ describe("the bar for a card", () => {
   });
 });
 
-describe("Home: next move under the headline", () => {
+describe("Home: the next move right after the hero", () => {
   it("one gain number, the bar in words, the plan in order, the setting", async () => {
     const profile = normalizeProfile(SPENDER);
     const plan = buildPlan(profile);
@@ -66,18 +66,18 @@ describe("Home: next move under the headline", () => {
     let saved = null;
     const { container } = render(<Home profile={profile} onProfileChange={(p) => { saved = p; }} />);
     const move = screen.getByTestId("next-move");
-    /* inside the hero copy, before the net-value line */
-    const copy = container.querySelector(".home-copy");
-    expect(copy.contains(move)).toBe(true);
-    expect(move.compareDocumentPosition(screen.getByTestId("home-net-parts")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(copy.querySelector("h1").compareDocumentPosition(move) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    /* Champagne: row 1 is the hero (and the card stack); the next move opens row 2 */
+    const h1 = container.querySelector("h1");
+    expect(h1.compareDocumentPosition(move) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.querySelector(".ch-row-mid").firstElementChild).toBe(move);
+    expect(container.querySelector(".ch-row-hero").nextElementSibling.contains(move)).toBe(true);
     expect(within(move).getAllByTestId("next-move-gain")).toHaveLength(1);
     expect(within(move).getByTestId("next-move-gain")).toHaveTextContent(`+$${plan.nextMove.impact.toLocaleString("en-US")} a year`);
     expect(within(move).getByTestId("next-move-bar")).toHaveTextContent("You said a card has to add more than $25 a year to be worth managing, and this card clears it.");
     expect(move).not.toHaveTextContent(/application cost/);
     const steps = within(move).getByTestId("next-move-steps");
-    expect(steps).toHaveTextContent(/Card 1 Now:/);
-    expect(steps).toHaveTextContent(/Card 2 In 6 months:/);
+    expect(steps).toHaveTextContent(/Card 1 · Now:/);
+    expect(steps).toHaveTextContent(/Card 2 · In 6 months:/);
     /* the setting, with what each option earns once it's worked out */
     expect(await within(move).findByTestId("home-card-bar-outcomes")).toHaveTextContent(/^Simpler: .* · A few: .* · Max: .* a year after fees\.$/);
     fireEvent.click(within(move).getByRole("radio", { name: /Keep it simple/ }));

@@ -1,6 +1,9 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
+import "@fontsource/inter-tight/400.css";
+import "@fontsource/inter-tight/500.css";
+import "@fontsource/inter-tight/600.css";
 import "./styles/fonts.css";
 import "./styles/animations.css";
 import "./styles/globals.css";
@@ -29,6 +32,7 @@ import "./styles/v7/v7c.css";
 import "./styles/v7/cardFace.css";
 import "./styles/v7/motion.css";
 import "./styles/v7/welcome.css";
+import "./styles/champagne.css";   // last: Champagne tokens and the Home / Hotels design
 
 /* v7 Part 0: the "Ink & Stone" style tile lives at /styletile in dev only
    (REDESIGN_SPEC §9.11). In a production build the condition is false at

@@ -1,0 +1,311 @@
+/* ============================================================================
+   Champagne — Home and Hotels (2026-11-29), and the shell around them.
+   ----------------------------------------------------------------------------
+   Warm charcoal ground, one champagne accent used only for: the next-move
+   gain, the primary button, the progress bar and the active nav underline.
+   Inter Tight 400/500/600 (@fontsource/inter-tight), tabular figures on
+   every amount. Corners: 2px on photos and buttons, 10px on card art. No
+   gradients, glows, blur or emoji. Motion: opacity/transform only, 150ms,
+   none under prefers-reduced-motion.
+   Contrast (WCAG 2.x, on --bg / --panel / --line-soft):
+     --ink 14.6 / 13.7 / 12.2 · --body 11.2 / 10.5 / 9.4 ·
+     --muted 7.1 / 6.6 / 5.9 · --faint 5.7 / 5.4 / 4.8 ·
+     --accent 10.4 / 9.8 / 8.7 · --on-accent on --accent 10.4.
+   --ring / --line are decoration only: every control is also identified by
+   its text or a --muted / --ink edge.
+   Under 768px: one column, 20px sides, 5-tab bottom bar (76px + safe area),
+   hero 88px. 768px and up: top nav, 1200px container, 40px sides,
+   flex-wrap rows, hero clamp(88px, 9vw, 132px).
+   ========================================================================== */
+
+.v5.champagne {
+  --bg: #1C1A17;
+  --panel: #23201C;
+  --line: #36322C;
+  --line-soft: #2C2925;
+  --ring: #3E3933;
+  --ink: #F0EBE2;
+  --body: #D6CFC3;
+  --muted: #ADA496;
+  --faint: #9C9385;
+  --accent: #DCC6A0;
+  --on-accent: #1C1A17;
+
+  --ch-font: "Inter Tight", -apple-system, "Helvetica Neue", "Segoe UI", sans-serif;
+  --ch-t: 150ms;
+  --ch-container: 1200px;
+
+  /* The older token names, so the tabs not yet redrawn sit on the same
+     ground in the same type (colours only; their layouts are unchanged). */
+  --night: var(--bg); --night-2: var(--bg); --night-3: var(--bg);
+  --paper: var(--bg); --paper-2: var(--bg);
+  --ground: var(--bg); --pool: none;
+  --surface: var(--panel); --surface-solid: var(--panel); --raised: var(--line-soft);
+  --glass-blur: none;
+  --ink-2: var(--body); --ink-3: var(--muted);
+  --hair: var(--line-soft); --hair-strong: var(--line);
+  --navy: var(--ink);
+  --bronze: var(--accent); --bronze-soft: rgba(220, 198, 160, .12);
+  --gold: var(--ink); --gold-deep: var(--ink);
+  --signal: var(--accent); --signal-ink: var(--on-accent);
+  --text: var(--ink); --text-2: var(--body); --text-3: var(--muted);
+  --r: 2px;
+  --f-display: var(--ch-font); --f-ui: var(--ch-font); --f-label: var(--ch-font);
+  --font-v7-display: var(--ch-font); --font-v7-ui: var(--ch-font); --font-v7-label: var(--ch-font);
+  --font-display: var(--ch-font); --font-ui: var(--ch-font);
+
+  background: var(--bg);
+  color: var(--body);
+  font-family: var(--ch-font);
+}
+html:has(.v5.champagne), body:has(.v5.champagne) { background: #1C1A17; }
+.v5.champagne .backdrop { display: none; }
+
+/* `hidden` always wins (older rules give some hidden elements a display). */
+.v5.champagne [hidden] { display: none !important; }
+
+/* Choice pills from the older screens (the "cards to manage" setting, the
+   survey): outlined, square-ish, 44px, ink when chosen. */
+.v5.champagne .choice {
+  min-height: 44px; border-radius: 2px; background: transparent; color: var(--body);
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px var(--muted);
+  transition: none; animation: none;
+}
+.v5.champagne .choice-pill { height: auto; min-height: 44px; border-radius: 2px; }
+.v5.champagne .choice:hover { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.v5.champagne .choice[aria-pressed="true"], .v5.champagne .choice[aria-checked="true"] { background: var(--ink); color: var(--bg); box-shadow: none; }
+.v5.champagne .choice[aria-pressed="true"] .choice-sub, .v5.champagne .choice[aria-checked="true"] .choice-sub { color: #3E3933; }
+
+/* Focus: a 2px ring in --ink on everything focusable. */
+.v5.champagne :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Every amount: tabular figures. */
+.v5.champagne .num, .v5.champagne .ch-amount, .v5.champagne td, .v5.champagne .num-ui { font-variant-numeric: tabular-nums; }
+
+/* ── Shell ──────────────────────────────────────────────────────────────── */
+.v5.champagne .shell-top, .v5.champagne .survey-top {
+  background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none;
+  border-bottom: 1px solid var(--line-soft);
+}
+.v5.champagne .shell-bar { max-width: var(--ch-container); padding: 0 40px; height: 64px; gap: 24px; }
+.v5.champagne .shell-wordmark { font-family: var(--ch-font); font-weight: 600; font-size: 1.25rem; letter-spacing: -.01em; color: var(--ink); min-height: 44px; }
+.v5.champagne .shell-link { height: 64px; padding: 0 12px; font-size: .875rem; font-weight: 500; color: var(--muted); transition: none; }
+.v5.champagne .shell-link:hover, .v5.champagne .shell-link[aria-current="page"] { color: var(--ink); }
+.v5.champagne .shell-link[aria-current="page"]::after { left: 12px; right: 12px; bottom: -1px; height: 2px; background: var(--accent); }
+.v5.champagne .shell-avatar { width: 44px; height: 44px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--muted); transition: none; }
+.v5.champagne .shell-avatar:hover, .v5.champagne .shell-avatar[aria-current="page"] { box-shadow: inset 0 0 0 2px var(--ink); }
+.v5.champagne .shell-foot { background: var(--bg); border-top: 1px solid var(--line-soft); }
+.v5.champagne .shell-foot p { max-width: var(--ch-container); padding: 24px 40px 8px; color: var(--muted); }
+.v5.champagne .shell-foot p.shell-credits { padding-top: 0; padding-bottom: 32px; }
+.v5.champagne .shell-foot a { color: var(--body); text-decoration: underline; text-underline-offset: 2px; }
+.v5.champagne .shell-main > * { animation: none !important; }
+
+@media (min-width: 768px) {
+  .v5.champagne .shell-nav { display: flex; }
+  .v5.champagne .shell-tabs { display: none; }
+  .v5.champagne .shell-bar { height: 64px; justify-content: flex-start; }
+  .v5.champagne .shell-foot { padding-bottom: 0; }
+}
+@media (max-width: 767.98px) {
+  .v5.champagne .shell-nav { display: none; }
+  .v5.champagne .shell-bar { height: 56px; padding: 0 20px; justify-content: space-between; }
+  .v5.champagne .shell-foot p { padding-left: 20px; padding-right: 20px; }
+  .v5.champagne .shell-foot { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .v5.champagne .shell-tabs {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    height: calc(76px + env(safe-area-inset-bottom));
+    padding: 0 0 env(safe-area-inset-bottom);
+    background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none;
+    border-top: 1px solid var(--line-soft);
+  }
+  .v5.champagne .shell-tab { position: relative; display: grid; align-content: center; justify-items: center; gap: 4px; min-height: 44px; padding: 0; font-size: 11px; font-weight: 500; color: var(--muted); }
+  .v5.champagne .shell-tab[aria-current="page"] { color: var(--ink); }
+  .v5.champagne .shell-tab[aria-current="page"] svg { color: var(--ink); }
+  .v5.champagne .shell-tab[aria-current="page"]::after { content: ""; position: absolute; left: 28%; right: 28%; bottom: 10px; height: 2px; background: var(--accent); }
+}
+
+/* Page switch: a 150ms cross-fade (opacity only). */
+:root:has(.v5.champagne)::view-transition-old(page) { animation: 150ms linear both ch-fade-out; }
+:root:has(.v5.champagne)::view-transition-new(page) { animation: 150ms linear both ch-fade-in; }
+@keyframes ch-fade-out { to { opacity: 0; } }
+@keyframes ch-fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  :root:has(.v5.champagne)::view-transition-old(page), :root:has(.v5.champagne)::view-transition-new(page) { animation: none; }
+}
+
+/* ── Building blocks ────────────────────────────────────────────────────── */
+.v5.champagne .ch-container { max-width: var(--ch-container); margin: 0 auto; padding: 32px 20px 64px; }
+.v5.champagne .ch-row { display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 24px; }
+.v5.champagne .ch-row > * { flex: 1 1 100%; min-width: 0; }
+.v5.champagne .ch-panel { background: var(--panel); border: 1px solid var(--line-soft); border-radius: 2px; padding: 20px; }
+.v5.champagne .ch-label { margin: 0 0 12px; font-size: .8125rem; font-weight: 500; letter-spacing: .02em; color: var(--muted); }
+.v5.champagne .ch-h2 { margin: 0; font-size: 1.375rem; font-weight: 600; line-height: 1.25; color: var(--ink); letter-spacing: -.01em; }
+.v5.champagne .ch-text { margin: 0; font-size: .9375rem; line-height: 1.55; color: var(--body); }
+.v5.champagne .ch-muted { margin: 0; font-size: .875rem; line-height: 1.5; color: var(--muted); }
+.v5.champagne .ch-faint { margin: 0; font-size: .8125rem; line-height: 1.5; color: var(--faint); }
+.v5.champagne .ch-photo { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 2px; background: var(--line-soft); }
+
+.v5.champagne .ch-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 18px; border-radius: 2px; font: inherit; font-size: .9375rem; font-weight: 500; cursor: pointer;
+  border: 1px solid var(--muted); background: transparent; color: var(--ink);
+}
+.v5.champagne .ch-btn:hover { border-color: var(--ink); }
+.v5.champagne .ch-btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.v5.champagne .ch-btn-primary:hover { border-color: var(--ink); }
+.v5.champagne .ch-btn svg { transition: transform var(--ch-t) linear; }
+.v5.champagne .ch-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.v5.champagne .ch-link { min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+.v5.champagne .ch-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.v5.champagne .ch-chip {
+  min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: 2px; font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer;
+  border: 1px solid var(--muted); background: transparent; color: var(--body); font-variant-numeric: tabular-nums;
+}
+.v5.champagne .ch-chip:hover { color: var(--ink); border-color: var(--ink); }
+.v5.champagne .ch-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+.v5.champagne .ch-seg { display: inline-flex; border: 1px solid var(--muted); border-radius: 2px; padding: 0; }
+.v5.champagne .ch-seg button { min-height: 44px; min-width: 88px; padding: 0 14px; border: 0; border-radius: 0; background: transparent; color: var(--body); font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer; }
+.v5.champagne .ch-seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+/* ── Home: hero ─────────────────────────────────────────────────────────── */
+.v5.champagne .ch-hero { display: grid; gap: 16px; align-content: start; }
+.v5.champagne .ch-hero-title { margin: 0; display: grid; gap: 4px; font-weight: 400; }
+.v5.champagne .ch-hero-lead { font-size: 1rem; font-weight: 500; color: var(--muted); }
+.v5.champagne .ch-hero-amount { font-size: 88px; line-height: .95; font-weight: 500; letter-spacing: -.035em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.v5.champagne .ch-hero-per { font-size: 1rem; color: var(--body); }
+.v5.champagne .ch-progress { display: grid; gap: 8px; max-width: 440px; }
+.v5.champagne .ch-progress-text { margin: 0; font-size: .9375rem; color: var(--body); }
+.v5.champagne .ch-bar { height: 3px; background: var(--line); border-radius: 0; overflow: hidden; }
+.v5.champagne .ch-bar > span { display: block; height: 100%; background: var(--accent); transform-origin: left center; transition: transform var(--ch-t) linear; }
+.v5.champagne .ch-hero .ch-btn-primary, .v5.champagne .ch-hero > .ch-seg { justify-self: start; }
+
+/* ── Home: card stack ───────────────────────────────────────────────────── */
+.v5.champagne .ch-stack { display: grid; justify-items: center; align-content: start; gap: 16px; }
+.v5.champagne .ch-stack-deck { display: grid; place-items: start center; padding: 0 0 calc(var(--n, 1) * 14px - 14px); margin: 0; list-style: none; }
+.v5.champagne .ch-stack-deck > li { grid-area: 1 / 1; transform: translate(calc(var(--d) * 12px), calc(var(--d) * 14px)); transition: transform var(--ch-t) linear, opacity var(--ch-t) linear; z-index: calc(20 - var(--d)); }
+.v5.champagne .ch-stack-card { display: block; max-width: min(78vw, 340px); padding: 0; border: 0; background: none; cursor: pointer; border-radius: 10px; min-height: 44px; min-width: 44px; }
+.v5.champagne .ch-stack-card[aria-current="true"] { cursor: default; }
+.v5.champagne .ch-art { display: block; border-radius: 10px; overflow: hidden; }
+/* width: auto + max-width: an issuer image is never shown wider than its natural pixel width */
+.v5.champagne .ch-art img { display: block; width: auto; max-width: 100%; height: auto; border-radius: 10px; }
+.v5.champagne .ch-art.is-designed { width: min(78vw, 300px); }
+.v5.champagne .ch-art.is-designed .v5-face { width: 100%; }
+.v5.champagne .ch-stack-name { margin: 0; min-height: 1.5em; font-size: .9375rem; font-weight: 500; color: var(--ink); text-align: center; }
+.v5.champagne .ch-thumb .ch-art img { border-radius: 9px; }
+.v5.champagne .ch-thumb .ch-art.is-designed { width: 96px; }
+.v5.champagne .ch-thumb { flex: none; width: 96px; padding: 0; border: 0; background: none; cursor: pointer; min-width: 44px; min-height: 44px; }
+
+/* ── Home: next move ────────────────────────────────────────────────────── */
+.v5.champagne .ch-next { display: grid; gap: 14px; align-content: start; }
+.v5.champagne .ch-next-head { display: flex; gap: 16px; align-items: center; }
+.v5.champagne .ch-gain { margin: 4px 0 0; font-size: 1.75rem; font-weight: 600; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.v5.champagne .ch-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.v5.champagne .ch-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.v5.champagne .ch-steps li { font-size: .875rem; color: var(--body); }
+.v5.champagne .ch-steps .ch-link { min-height: 32px; }
+.v5.champagne .ch-math { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.v5.champagne .ch-math caption { text-align: left; padding-bottom: 8px; color: var(--muted); font-size: .8125rem; }
+.v5.champagne .ch-math th, .v5.champagne .ch-math td { padding: 8px 0; border-top: 1px solid var(--line-soft); text-align: left; font-weight: 400; color: var(--body); vertical-align: top; }
+.v5.champagne .ch-math td:last-child, .v5.champagne .ch-math th:last-child { text-align: right; white-space: nowrap; }
+.v5.champagne .ch-math small { display: block; color: var(--faint); font-size: .75rem; }
+.v5.champagne .ch-math tr.is-total th, .v5.champagne .ch-math tr.is-total td { color: var(--ink); font-weight: 600; border-top-color: var(--line); }
+.v5.champagne .ch-try { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+.v5.champagne .ch-try label { font-size: .875rem; color: var(--body); }
+.v5.champagne .ch-try input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--ink); }
+.v5.champagne .ch-try-out { min-height: 1.5em; }
+.v5.champagne .ch-next .card-bar { border-top: 1px solid var(--line-soft); padding-top: 14px; }
+
+/* ── Home: categories ───────────────────────────────────────────────────── */
+.v5.champagne .ch-cats ul { margin: 0; padding: 0; list-style: none; }
+.v5.champagne .ch-cats li + li { border-top: 1px solid var(--line-soft); }
+.v5.champagne .ch-cat-row {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr) auto 20px; align-items: center; gap: 12px;
+  width: 100%; min-height: 64px; padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.v5.champagne .ch-cat-row img { width: 56px; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 2px; }
+.v5.champagne .ch-cat-name { display: grid; gap: 2px; font-size: .9375rem; color: var(--ink); }
+.v5.champagne .ch-cat-name small { font-size: .8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.v5.champagne .ch-cat-best { display: grid; justify-items: end; gap: 2px; font-size: .875rem; color: var(--body); text-align: right; font-variant-numeric: tabular-nums; }
+.v5.champagne .ch-cat-best small { color: var(--muted); font-size: .8125rem; }
+.v5.champagne .ch-cat-row svg { color: var(--muted); transition: transform var(--ch-t) linear; }
+.v5.champagne .ch-cat-row[aria-expanded="true"] svg { transform: rotate(180deg); }
+.v5.champagne .ch-cat-detail { display: grid; gap: 6px; padding: 0 0 14px 68px; }
+
+/* ── Hotels ─────────────────────────────────────────────────────────────── */
+.v5.champagne .ch-hotels { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.v5.champagne .ch-hotels-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+.v5.champagne .ch-hotels-body { display: flex; flex-wrap: wrap; gap: 24px; }
+.v5.champagne .ch-hotels-body > * { flex: 1 1 100%; min-width: 0; }
+.v5.champagne .ch-stays {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: 12px;
+  margin: 0 -20px; padding: 0 20px 8px; list-style: none;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; overscroll-behavior-x: contain;
+}
+.v5.champagne .ch-stays > li { scroll-snap-align: start; }
+.v5.champagne .ch-stay { position: relative; }
+.v5.champagne .ch-stay-pick { display: grid; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.v5.champagne .ch-stay-pick img { transition: opacity var(--ch-t) linear; }
+.v5.champagne .ch-stay-pick[aria-pressed="false"] img { opacity: .78; }
+.v5.champagne .ch-stay-pick:hover img { opacity: 1; }
+.v5.champagne .ch-stay-pick[aria-pressed="true"] img { outline: 2px solid var(--ink); outline-offset: 2px; }
+.v5.champagne .ch-stay-name { font-size: .9375rem; font-weight: 500; color: var(--ink); }
+.v5.champagne .ch-heart {
+  position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; display: grid; place-items: center;
+  border: 1px solid var(--muted); border-radius: 2px; background: var(--bg); color: var(--ink); cursor: pointer;
+}
+.v5.champagne .ch-heart[aria-pressed="true"] svg { fill: var(--ink); }
+.v5.champagne .ch-stay-panel { display: grid; gap: 16px; align-content: start; }
+.v5.champagne .ch-field { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.v5.champagne .ch-field legend, .v5.champagne .ch-field > label { padding: 0; font-size: .875rem; color: var(--body); }
+.v5.champagne .ch-stepper { display: inline-flex; align-items: center; gap: 0; border: 1px solid var(--muted); border-radius: 2px; width: max-content; }
+.v5.champagne .ch-stepper button { width: 44px; height: 44px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 1.25rem; cursor: pointer; }
+.v5.champagne .ch-stepper button:disabled { color: var(--faint); cursor: default; }
+.v5.champagne .ch-stepper output { min-width: 88px; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; }
+.v5.champagne .ch-custom { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--muted); border-radius: 2px; color: var(--body); }
+.v5.champagne .ch-custom input { width: 96px; min-height: 42px; border: 0; background: none; color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; }
+.v5.champagne .ch-custom input:focus-visible { outline: none; }
+.v5.champagne .ch-custom:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.v5.champagne .ch-results { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.v5.champagne .ch-results th, .v5.champagne .ch-results td { padding: 10px 0; border-top: 1px solid var(--line-soft); text-align: left; vertical-align: top; font-weight: 400; color: var(--body); }
+.v5.champagne .ch-results th[scope="row"] { color: var(--muted); padding-right: 12px; }
+.v5.champagne .ch-results td { text-align: right; font-variant-numeric: tabular-nums; }
+.v5.champagne .ch-results td b { display: block; color: var(--ink); font-weight: 500; }
+.v5.champagne .ch-results tr.is-total td, .v5.champagne .ch-results tr.is-total th { color: var(--ink); font-weight: 600; }
+
+/* The rest of Home (assumptions, offers, near you) and the hotel directory. */
+.v5.champagne .ch-more { display: grid; gap: 24px; }
+.v5.champagne .ch-section-gap { margin-top: 24px; }
+
+/* Phone: the best card goes under the category name. */
+@media (max-width: 767.98px) {
+  .v5.champagne .ch-cat-row { grid-template-columns: 56px minmax(0, 1fr) 20px; row-gap: 4px; }
+  .v5.champagne .ch-cat-row img { grid-row: 1 / span 2; }
+  .v5.champagne .ch-cat-row svg { grid-column: 3; grid-row: 1 / span 2; }
+  .v5.champagne .ch-cat-best { grid-column: 2; justify-items: start; text-align: left; }
+  .v5.champagne .ch-cat-detail { padding-left: 0; }
+}
+
+/* ── Laptop ─────────────────────────────────────────────────────────────── */
+@media (min-width: 768px) {
+  .v5.champagne .ch-container { padding: 48px 40px 80px; }
+  .v5.champagne .ch-row { gap: 40px; margin-bottom: 40px; }
+  .v5.champagne .ch-row-hero > .ch-hero { flex: 1 1 420px; }
+  .v5.champagne .ch-row-hero > .ch-stack { flex: 1 1 340px; }
+  .v5.champagne .ch-row-mid > .ch-next { flex: 1 1 420px; }
+  .v5.champagne .ch-row-mid > .ch-cats { flex: 1 1 420px; }
+  .v5.champagne .ch-hero-amount { font-size: clamp(88px, 9vw, 132px); }
+  .v5.champagne .ch-panel { padding: 28px; }
+  .v5.champagne .ch-hotels-body > .ch-stays-wrap { flex: 2 1 460px; }
+  .v5.champagne .ch-hotels-body > .ch-stay-panel { flex: 1 1 340px; }
+  .v5.champagne .ch-stays {
+    grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    margin: 0; padding: 0; overflow: visible; scroll-snap-type: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v5.champagne *, .v5.champagne *::before, .v5.champagne *::after { transition: none !important; animation: none !important; }
+}

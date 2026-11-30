@@ -75,7 +75,7 @@ export default function AppShell({ current, onNavigate, onLogo, user, backdrop, 
   const initials = initialsOf(user);
 
   return (
-    <div className="v5 shell">
+    <div className="v5 champagne shell">
       <Backdrop slot={bd.slot} card={bd.card} cards={bd.cards} />
       <header className="shell-top">
         <div className="shell-bar">
@@ -100,6 +100,7 @@ export default function AppShell({ current, onNavigate, onLogo, user, backdrop, 
           Card terms come from issuers' own sites (checked November 2026) and change often — check before you apply.
           Point values as of {VALUATIONS_AS_OF}. CardWise is not financial advice; pay your balance in full every month.
         </p>
+        <p className="shell-credits">Photos: <a href="/images/CREDITS.md">Pexels</a></p>
       </footer>
 
       <nav className="shell-tabs" aria-label="Main">

@@ -99,14 +99,14 @@ describe("5f.5 · one number per idea", () => {
 });
 
 describe("5f.6 / 5f.8 · Home copy", () => {
-  it("no fee-budget copy; 'Best possible wallet for you: $X a year'; the plain Score line", () => {
+  it("no fee-budget copy; 'Best wallet for you: $X a year'; the plain share line", () => {
     saveV5Profile({ cardsHeld: THREE, travel: TRAVEL });
     const p = loadV5Profile();
     render(<Home profile={p} offers={[]} />);
     expect(screen.queryByText(/fee budget/i)).toBeNull();
-    expect(screen.getByTestId("home-best")).toHaveTextContent(/^Best possible wallet for you: \$[\d,]+ a year$/);
+    expect(screen.getByTestId("home-best")).toHaveTextContent(/^Best wallet for you: \$[\d,]+ a year$/);
     const s = buildPlan(p);
-    expect(screen.getByTestId("home-score-basis")).toHaveTextContent(s.scoreText);
+    expect(screen.getByTestId("best-share")).toHaveTextContent(`${s.score}% of your best wallet`);
     expect(scoreBasisText(477, 1125)).toBe("You're getting 42% of the most your cards could earn you. Best possible: +$1,125 a year over a basic 2% card.");
   });
 });

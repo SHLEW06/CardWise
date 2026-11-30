@@ -92,7 +92,8 @@ describe("3 · Wallet Score is explainable and the same on Home and in Wallet La
     const s = buildPlan(P);
     expect(s.score).toBe(scoreFrom(s.current.net, s.best.value.net));
     render(<Home profile={P} offers={[]} />);
-    expect(screen.getByTestId("home-score-basis")).toHaveTextContent(s.scoreText);
+    expect(screen.getByTestId("best-share")).toHaveTextContent(`${s.score}% of your best wallet`);
+    expect(screen.getByRole("progressbar", { name: "Share of your best wallet" })).toHaveAttribute("aria-valuenow", String(s.score));
   });
   it("Wallet Lab labels a suggested setup and shows 'Your wallet now' = Home's score", () => {
     const home = buildPlan(P).score;

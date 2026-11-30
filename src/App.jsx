@@ -7,7 +7,8 @@ import Survey from "./components/v5/survey/Survey.jsx";
 import { hydrateV5Record } from "./state/v5Profile.js";
 import { toLegacyProfile } from "./state/legacyBridge.js";
 import { shareHash, profileFromShareHash, isOwnShareHash, SHARE_VERSION } from "./state/shareLink.js";
-import Home from "./components/v6/Home.jsx";
+import Home from "./components/champagne/Home.jsx";
+import HotelsPage from "./components/champagne/HotelsPage.jsx";
 import Profile from "./components/v6/Profile.jsx";
 import Offers from "./components/v6/offers/Offers.jsx";
 import { extensionBridge } from "./connector/index.js";
@@ -23,7 +24,6 @@ import { buildSpend } from "./engine/scoring.js";
 import { ensureUser } from "./firebase/auth.js";
 import { saveProfile, loadProfile, saveWallet, loadWallet, loadValOverrides } from "./firebase/firestore.js";
 import { loadOffers, saveOffers } from "./firebase/offers.js";
-import HotelExplorer from "./components/v7/HotelExplorer.jsx";
 import Strategies from "./components/v7/Strategies.jsx";
 import Welcome from "./components/v7/Welcome.jsx";
 import { setOfferStatus } from "./engine/offers/offerModel.js";
@@ -234,12 +234,12 @@ export default function App() {
 
   // ----- render -----
   if (!ready) {
-    return <div className="v5 boot" aria-busy="true"><span className="shell-wordmark">CardWise</span></div>;
+    return <div className="v5 champagne boot" aria-busy="true"><span className="shell-wordmark">CardWise</span></div>;
   }
 
   if (screen === "survey") {
     return (
-      <div className="v5">
+      <div className="v5 champagne">
         <Survey
           initialProfile={v5}
           initialStepId={surveyStep || refineStep}
@@ -276,7 +276,7 @@ export default function App() {
       {tab === "lab" && <WalletLab onEditAnswers={(step) => { setSurveyStep(step); setScreen("survey"); }} profile={v5} onSaveProfile={(d) => applyV5(saveV5Profile(d))} onOpenCard={openCard} onGo={setTab} />}
       {tab === "strategies" && <Strategies profile={v5} onSaveProfile={(d) => applyV5(saveV5Profile(d))} onGo={setTab} onOpenCard={openCard} />}
       {tab === "explore" && <Explore profile={v5} onOpenCard={openCard} onGo={setTab} />}
-      {tab === "hotels" && <HotelExplorer profile={v5} filter={hotelFilter} onSaveProfile={(d) => applyV5(saveV5Profile(d))} />}
+      {tab === "hotels" && <HotelsPage profile={v5} filter={hotelFilter} onSaveProfile={(d) => applyV5(saveV5Profile(d))} />}
       {tab === "profile" && (
         <Profile
           onEditStep={(step) => { setSurveyStep(step); setScreen("survey"); }}
