@@ -1,6 +1,23 @@
 # CardWise value methodology (v6)
 
-## Current rules — 2026-11-27 external review
+## Current rules — 2026-11-29
+
+These supersede the matching lines below.
+
+- **The person sets the bar for a card** (`profile.newCardThreshold`, `apply.js cardBar`). The survey's "Cards to manage" step asks *How many cards are you willing to manage?*, and Home shows the same choice as a setting:
+
+  | Answer | Bar ($ a year, per card) |
+  |---|---|
+  | As many as pay off | 0 |
+  | A few (also a skipped answer) | 25 |
+  | Keep it simple | 75 |
+
+  The bar replaces both the fixed **$75 application cost** ("hard inquiry + newer average account age") and the separate **$25 per card** (`MIN_GAIN`) the search used to charge. A card to apply for now has to add more than *bar + situational costs* (the $50 5/24 slot and the $250 loan-in-12–24-months costs are unchanged). Any other card in the set (held, upgrade) pays the bar alone. The search objective is `N(W) − Σ_apply hurdle(k) − bar × |W ∖ apply| − $50 × (2nd+ card of a program)`, and the branch-and-bound bound uses `bar (+ $250 with a loan soon)` as the smallest cost per added card, so it stays exact. A welcome bonus (when "count the bonus" is on) can offset the situational costs, never the person's own bar. **The default moves from $100 per new card ($25 + $75) to $25.** On Home, "Your next move" sits right under the headline with one gain number for the next card. It states the bar in plain words ("You said a card has to add more than $25 a year to be worth managing, and this card clears it"), lists the plan in order ("Card 1 Now · Card 2 In 6 months"), and shows what each choice would earn for this person (for example "Simpler: 2 cards, $546 · A few: 3 cards, $580 · Max: 3 cards, $597 a year after fees"). Every former "after the $75 application cost" line now reads "beyond your $25 bar for a new card". The 2026-11-29 population run at each bar is in [POPULATION_SIMULATION.md](POPULATION_SIMULATION.md).
+- **Utility card fees.** Most electric, gas and water utilities that take cards do it through a third-party processor that charges the payer a convenience fee. Published fees range from flat per-payment amounts to a percentage of the bill: PG&E up to $1.35, Pinellas County Utilities $3.75, St. Charles IL $3.95 (all flat, through Paymentus), Newport Beach CA 2.85%, Long Lake MN 3.0%. A $3.75–$3.95 flat fee on a typical $150 bill is 2.5–2.6%. CardWise assumes **2.5% on the utilities bucket for every card** (`value.js UTILITY_CARD_FEE_PCT`; a modeling default, not one utility's rate). The bill can always be paid by bank transfer at 0%, so a lane's net rate on utilities is `rate × v − 2.5%`, and a lane that nets 0 or less is never used (the bill goes to the bank account). The 2% baseline card pays the same fee, so its utilities share is paid by bank too (`baseline` counts `max(0, 2% − 2.5%)` there). Phone plans (`phonePlanShare`) are not utilities and carry no fee. The Profile switch **"My utility doesn't charge a card fee"** (`profile.utilityNoCardFee`) removes the fee. While the fee applies and utilities spending is above $0, "We assumed…" says so. Sources (checked 2026-11-29): [PG&E via Experian](https://www.experian.com/blogs/ask-experian/can-you-pay-utilities-with-credit-card/), [Pinellas County Utilities](https://www.pinellascounty.org/utilities/PDF/convenience-fees.pdf), [City of St. Charles, IL](https://www.stcharlesil.gov/node/15896), [City of Newport Beach, CA](https://newportbeachca.gov/government/departments/finance/revenue-division/cashiering-payments/convenience-fee), [City of Long Lake, MN](https://www.longlakemn.gov/services/page/pay-utility-bill-online), [CreditCards.com on utility convenience fees](https://www.creditcards.com/education/utilities-payments-charge-credit-card-convenience-fees/).
+- **Share links leave out private credit answers.** `#p=` links no longer carry the credit score (or "no credit history"), the carried balance, its APR, or payment behavior (`shareLink.js PRIVATE_FIELDS`). The person who opens a link sees those as unknown in "We assumed…". The address bar keeps the person's own link up to date, so reloading their own page opens their saved profile (`isOwnShareHash`), not the stripped copy.
+- **Navigation: five tabs.** Home · Checkout · Wallet Lab · Luxury hotels (was "Edit/THC hotels") · Strategies. Offers is a page inside Checkout and Explore a page inside Wallet Lab, each reached by a switch at the top of the page.
+
+## Rules — 2026-11-27 external review
 
 These supersede the matching lines in the 2026-11-25 rules below. The full list is in [REVIEW_FIXES_2026-11-27.md](REVIEW_FIXES_2026-11-27.md).
 
@@ -255,7 +272,9 @@ Costco takes only Visa in store (non-Visa cards get no Costco lane);
 Costco gas earns the Costco card's gas rate.
 
 ```
-pct(lane, W) = rate × v_{currency(card)}(W)
+pct(lane, W) = rate × v_{currency(card)}(W) − cardFee%(category)
+               (cardFee% = 2.5 on utilities unless "My utility doesn't charge a
+               card fee"; else 0; lanes with pct ≤ 0 are dropped — pay by bank)
 E(W) = Σ over dollars, filled greedily from the highest pct lane down,
        each lane limited by its remaining cap; overflow falls to the next lane
 ```
@@ -331,7 +350,8 @@ the score unless `includeBonus` is on.
 Base(W)  = 2% × (total spend − rent)              "a simple 2% card"
 N(W)     = E(W) + U(W) − F(W) − Base               extra over a 2% card
 net(W)   = E(W) + U(W) − F(W)                      what the wallet is worth a year
-W*       = argmax N(W) − $25 × |W| − hurdles − $50 × (2nd+ new card of a hotel / airline program)
+W*       = argmax N(W) − hurdles(new cards) − bar × |other cards| − $50 × (2nd+ new card of a hotel / airline program)
+           (bar = the person's $0 / $25 / $75; a new card's hurdle starts at the bar — 2026-11-29)
            s.t. ≤ 6 cards (adjustable), issuer rules, credit profile
 ```
 
@@ -376,8 +396,9 @@ join); the greedy pass also starts from each must-have card.
   no credit history ("No credit yet" in the survey), student below 670 or
   with no history; no history allows only those two types. Pairs that can't coexist: one Sapphire at a time; an upgrade
   replaces its source card. Capital One: ≤ 2 personal cards.
-- **$25 per card**: a card has to add more than $25 a year to be worth
-  carrying (v5's MIN_GAIN, kept) — in the search objective only; reported N
+- **The person's bar per card** (2026-11-29; was a fixed $25, v5's
+  MIN_GAIN): a card has to add more than $0 / $25 / $75 a year to be worth
+  carrying ("Cards to manage") — in the search objective only; reported N
   has no friction.
 - **Search**: prune to the top 30 cards by solo `N` plus every unlock card
   for a currency among them, held cards and required cards; drop cards that
@@ -414,7 +435,7 @@ person would apply for is recommended only if its yearly gain in the plan
 
 | Part | $ a year | When |
 |---|---|---|
-| Hard inquiry + newer average account age | **75** | every new card |
+| The person's bar for a new card (2026-11-29; was a fixed $75 "hard inquiry + newer average account age") | **0 / 25 / 75** (skipped: 25) | every new card |
 | A 5/24 slot | **50** | under 5/24, a Chase card is in the plan, and this card isn't Chase |
 | Big loan in 12–24 months | **250** | survey: loan in 12–24 months |
 | Welcome bonus offset | −min(hurdle, bonus) | only if "count the welcome bonus" is on |

@@ -5,7 +5,7 @@
    ========================================================================== */
 
 import { BY_ID, CARDS } from "../../data/cards/index.js";
-import { normalizeProfile, hotelNights } from "../profileDefaults.js";
+import { normalizeProfile, hotelNights, DEFAULT_NEW_CARD_THRESHOLD, thresholdOption } from "../profileDefaults.js";
 import { cardFee, loungeBreakdown, bagValue, directBase, membershipCost, brandShare, HOTEL_CURRENCIES, AIRLINE_CURRENCIES } from "./value.js";
 import { cardPointValue, currencyValue, convertsTo, partnerShortName, FLEX_CURRENCIES } from "./pointValues.js";
 import { CERT_COUNTED_SHARE } from "../../data/benefitUsage.js";
@@ -16,8 +16,21 @@ import { programCpp } from "../../data/valueModes.js";
 
 /* ── C1: application hurdle (modeling defaults, METHODOLOGY §5b) ─────────── */
 
-/* A hard inquiry and a younger average account age, as a year-equivalent. */
-export const HURDLE_BASE = 75;
+/* The person's own bar for a new card ("How many cards are you willing to
+   manage?": $0 / $25 / $75 a year, skipped = $25). It replaced the fixed $75
+   "hard inquiry + newer average account age" cost and the $25 per card the
+   search used to charge on top. */
+export const cardBar = (profile) => profile?.newCardThreshold ?? DEFAULT_NEW_CARD_THRESHOLD;
+/** The bar in plain words: "a new card has to add more than $25 a year". */
+export function barWords(profile) {
+  const t = cardBar(profile);
+  return t > 0 ? `you said a card has to add more than $${t} a year to be worth managing` : "you said you'll take any card that pays off";
+}
+/** Short form for a label: "your $25 bar" / "no minimum". */
+export function barShort(profile) {
+  const t = cardBar(profile);
+  return t > 0 ? `your $${t} bar for a new card ("${thresholdOption(t).label}")` : `no minimum ("${thresholdOption(t).label}")`;
+}
 /* Each new card uses one of the 5 slots Chase allows in 24 months. Charged
    when the person is under 5/24 and their plan has a Chase card to apply for
    (a non-Chase card applied for first can cost them that Chase approval). */
@@ -29,25 +42,39 @@ export const LOAN_WAIT_MONTHS = 12;
 /* "Worth applying?": Yes when the gain clears the hurdle by this much. */
 export const WORTH_MARGIN = 50;
 
-/** Hurdle $ a year for applying for `card` in a plan (set of card ids). */
+/** Hurdle $ a year for applying for `card` in a plan (set of card ids):
+    the person's bar plus any situational cost (5/24 slot, loan soon). */
 export function applicationHurdle(card, profile, plan = []) {
   const p = profile;
   if (p.cardsHeld.includes(card.id)) return { total: 0, parts: [] };
-  const parts = [{ label: "Hard inquiry + newer average account age", value: HURDLE_BASE }];
+  const bar = cardBar(p);
+  const parts = bar > 0 ? [{ label: `Your bar for a new card ("${thresholdOption(bar).label}")`, words: `your $${bar} bar for a new card`, value: bar, bar: true }] : [];
   const chaseInPlan = plan.some((id) => /^Chase/.test(BY_ID[id]?.issuer || "") && !p.cardsHeld.includes(id));
-  if (p.credit.newCards24mo < 5 && chaseInPlan && !/^Chase/.test(card.issuer || "")) parts.push({ label: "Uses a 5/24 slot you need for a Chase card", value: HURDLE_524_SLOT });
-  if (p.credit.loan === "12-24") parts.push({ label: "Big loan in 12–24 months", value: HURDLE_LOAN_SOON });
+  if (p.credit.newCards24mo < 5 && chaseInPlan && !/^Chase/.test(card.issuer || "")) parts.push({ label: "Uses a 5/24 slot you need for a Chase card", words: `$${HURDLE_524_SLOT} because it uses a 5/24 slot you need for a Chase card`, value: HURDLE_524_SLOT });
+  if (p.credit.loan === "12-24") parts.push({ label: "Big loan in 12–24 months", words: `$${HURDLE_LOAN_SOON} because you have a big loan coming in 12–24 months`, value: HURDLE_LOAN_SOON });
   let total = parts.reduce((t, x) => t + x.value, 0);
-  if (p.bonusOffsetsHurdle && card.sub?.estimatedValueUsd) {
-    const off = Math.min(total, card.sub.estimatedValueUsd);
-    parts.push({ label: "Welcome bonus, counted as a first-year offset", value: -off });
+  /* A welcome bonus can offset the situational costs, never the person's
+     own bar (that's about how many cards they want to manage). */
+  if (p.bonusOffsetsHurdle && card.sub?.estimatedValueUsd && total > bar) {
+    const off = Math.min(total - bar, card.sub.estimatedValueUsd);
+    parts.push({ label: "Welcome bonus, counted as a first-year offset", words: `less $${Math.round(off)} of its welcome bonus`, value: -off });
     total -= off;
   }
   return { total, parts };
 }
 
+/** A hurdle in plain words: "your $25 bar for a new card", "your $25 bar for
+    a new card plus $50 because it uses a 5/24 slot …", or "" with none. */
+export function hurdleWords(hurdle) {
+  const parts = (hurdle?.parts || []).filter((x) => x.value);
+  if (!parts.length) return "";
+  const [first, ...rest] = parts;
+  const head = first.bar ? first.words : `${first.words}`;
+  return rest.length ? `${head} plus ${rest.map((x) => x.words).join(" and ")}` : head;
+}
+
 /** Lower bound on any card's hurdle (for the optimizer's search bound). */
-export const minHurdle = (profile) => (profile.bonusOffsetsHurdle ? 0 : HURDLE_BASE + (profile.credit.loan === "12-24" ? HURDLE_LOAN_SOON : 0));
+export const minHurdle = (profile) => cardBar(profile) + (!profile.bonusOffsetsHurdle && profile.credit.loan === "12-24" ? HURDLE_LOAN_SOON : 0);
 
 /** Yes / Marginal / No from a card's yearly gain in a plan and its hurdle.
     v7c 5b.6: only counted value goes in (the gain is walletValue's), and a
@@ -186,7 +213,7 @@ export function explainCard(cardId, baseWallet, rawProfile, walletValue) {
     const got = Math.max(0, earned) + Math.max(0, benefitTotal);
     if (earned <= 0 && benefitTotal <= 0) topReason = "your other cards already earn as much on your spending, and none of its perks match your answers";
     else if (fee > got) topReason = `its ${money(fee)} fee is more than the ${money(got)} it adds`;
-    else topReason = `what it adds (${money(gain)} a year) doesn't cover the ${money(hurdle.total)} cost of applying`;
+    else topReason = `what it adds (${money(gain)} a year) doesn't clear ${hurdleWords(hurdle)}`;
   }
   return {
     cardId, held, lanes, benefits, lounge, fee, hurdle, ecosystem, membership,

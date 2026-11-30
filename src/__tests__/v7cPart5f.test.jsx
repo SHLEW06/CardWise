@@ -81,14 +81,14 @@ describe("5f.3 / 5f.4 · status and trip delay $0; lounges one line", () => {
 });
 
 describe("5f.5 · one number per idea", () => {
-  it("the headline, 'Why this card?' and 'Worth applying?' all lead with the net after the application cost", () => {
+  it("the headline, 'Why this card?' and 'Worth applying?' all lead with the net beyond the person's bar", () => {
     const p = normalizeProfile({ wants: "both", groceryStore: "supermarket", rotatingActivation: "yes",  cardsHeld: ["freedom-unlimited"], spend: { dining: 1500, groceries: 1500 } });
     const e = explainCard("amex-gold", ["freedom-unlimited"], p, walletValue);
     render(<CardDetail cardId="amex-gold" profile={p} onClose={() => {}} />);
     const net = `$${Math.round(e.net).toLocaleString("en-US")}`;
-    expect(screen.getByTestId("detail-headline")).toHaveTextContent(new RegExp(`Would add ≈ \\${net} a year to you after the application cost`));
-    expect(screen.getByTestId("worth-applying")).toHaveTextContent(new RegExp(`\\+\\${net} a year after`));
-    expect(screen.getByTestId("why-amex-gold")).toHaveTextContent(new RegExp(`\\+\\${net} a year after that cost`));
+    expect(screen.getByTestId("detail-headline")).toHaveTextContent(new RegExp(`Would add ≈ \\${net} a year to you, beyond your \\$25 bar for a new card`));
+    expect(screen.getByTestId("worth-applying")).toHaveTextContent(new RegExp(`\\+\\${net} a year beyond your \\$25 bar`));
+    expect(screen.getByTestId("why-amex-gold")).toHaveTextContent(new RegExp(`\\+\\${net} a year beyond that`));
   });
   it("a category says 'adds $X over your current card' in the why-line and 'earns $Y' in the earning list", () => {
     const p = normalizeProfile({ wants: "both", groceryStore: "supermarket", rotatingActivation: "yes",  cardsHeld: ["citi-double-cash"], spend: { dining: 3000 } });

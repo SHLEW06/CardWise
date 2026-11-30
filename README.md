@@ -58,7 +58,7 @@ The whole site opens on first visit with example strategies, so you can look aro
   </tr>
   <tr>
     <td><img src="docs/assets/readme/checkout.webp" alt="Checkout: best card for a Starbucks purchase" /><br /><b>Checkout.</b> Which card to use for a purchase right now, plus the best card you do not have.</td>
-    <td><img src="docs/assets/readme/hotels-map.webp" alt="Edit / THC hotels directory" /><br /><b>Edit/THC hotels.</b> Where The Edit, Fine Hotels + Resorts and The Hotel Collection credits apply, with a map.</td>
+    <td><img src="docs/assets/readme/hotels-map.webp" alt="Luxury hotels directory" /><br /><b>Luxury hotels.</b> Where The Edit, Fine Hotels + Resorts and The Hotel Collection credits apply, with a map.</td>
   </tr>
 </table>
 
@@ -150,7 +150,7 @@ Two premium cards include hotel credits that only work at specific programs. Car
 | Chase Sapphire Reserve | **$250** Select Hotels credit (2026 only) | Select Hotels | Prepaid, 2+ nights, ends 2026-12-31 |
 | Amex Platinum | **$600** Lodging Credit | Fine Hotels + Resorts, The Hotel Collection, prepaid Airbnb Luxe via Amex Travel | $300 January-June and $300 July-December. The Hotel Collection and Airbnb Luxe need 2+ nights. Fine Hotels + Resorts needs 2+ nights from 2027-01-01. |
 
-A credit is worth what it saves you, not its face value. A $300 credit at a $500-a-night hotel is not worth $300 to someone who usually pays $200 a night. The **Edit/THC hotels** tab lists the properties in each program (names, cities and map positions only), so you can see where a credit would apply. Mark a hotel "I'd stay here", "Too expensive" or "Not my style" and the credits re-value.
+A credit is worth what it saves you, not its face value. A $300 credit at a $500-a-night hotel is not worth $300 to someone who usually pays $200 a night. The **Luxury hotels** tab lists the properties in each program (names, cities and map positions only), so you can see where a credit would apply. Mark a hotel "I'd stay here", "Too expensive" or "Not my style" and the credits re-value.
 
 ## Simulations and validation
 
@@ -326,7 +326,7 @@ Card terms come from each issuer's own pages; every credit records the page it w
 | Airline routes | US DOT BTS T-100 Segment (All Carriers), 2025-09 to 2026-08, public domain | Airline inference from your airport |
 | Store brands | [name-suggestion-index](https://github.com/osmlab/name-suggestion-index), BSD-3-Clause | Checkout search |
 | Nearby stores, geocoding | OpenStreetMap contributors (Overpass and Nominatim), ODbL | Checkout "Near me", hotel map positions |
-| Hotel program lists | AwardHelper (awardhelper.com) and edithotelsearch.com, **facts only** | Edit/THC hotels tab |
+| Hotel program lists | AwardHelper (awardhelper.com) and edithotelsearch.com, **facts only** | Luxury hotels tab |
 | Premium hotel nightly rates | nextcard city guides (dated snapshots, 10 cities) | Valuing hotel credits |
 | Hotel photographs | Wikimedia Commons, with author and licence credit shown in the app | Five property photos |
 | Fonts | Fontshare (Boska, Switzer), Google Fonts (Archivo, SIL OFL 1.1) | Self-hosted |

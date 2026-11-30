@@ -1,7 +1,7 @@
 /* v6 engine (docs/REDESIGN_SPEC.md §20, §22; docs/METHODOLOGY.md).
    Part E point values, Part G methodology + golden profiles, Part I
    portal breakeven. Every rule with a number in it has a test here. */
-import { explainCard, HURDLE_BASE } from "../engine/v5/apply.js";
+import { explainCard, cardBar } from "../engine/v5/apply.js";
 import { describe, it, expect } from "vitest";
 import { BY_ID, CARDS } from "../data/cards/index.js";
 import { PARTNER_CPP, PARTNER_VALUATIONS_SOURCE } from "../data/partnerValuations.js";
@@ -311,13 +311,13 @@ describe("golden profiles", () => {
     for (const id of optimalWallet({ wants: "both", groceryStore: "supermarket", rotatingActivation: "yes",  feeBudget: 0, spend: spend({ dining: 400, groceries: 400 }), credit: { score: 705 } }).wallet) expect(["secured", "student"]).not.toContain(BY_ID[id].cardType);
   });
   it("2. Costco family with Costco gas → the Costco Visa, unless a 3%-everywhere card leaves it under its application hurdle", () => {
-    const p = { wants: "both", groceryStore: "supermarket", rotatingActivation: "yes", invitedCards: ["robinhood-gold"], credit: { score: 790 }, feeBudget: 100, spend: spend({ groceries: 600, warehouse: 500, gas: 300, dining: 200 }), gasAt: "costco" };
+    const p = { wants: "both", groceryStore: "supermarket", rotatingActivation: "yes", invitedCards: ["robinhood-gold"], credit: { score: 790 }, feeBudget: 100, spend: spend({ groceries: 600, warehouse: 500, gas: 300, dining: 200 }), gasAt: "costco", newCardThreshold: 75 };
     /* v7 C1: beside Robinhood Gold's 3% the Costco Visa adds only Costco gas
-       at 5% vs 3% (≈ $72 a year) — under the $75 hurdle + $25 minimum gain. */
+       at 5% vs 3% (≈ $72 a year) — under a $75 bar ("Keep it simple"). */
     const r = optimalWallet(p);
     expect(r.wallet).not.toContain("costco-citi");
     const rh = explainCard("costco-citi", r.wallet, p, walletValue);
-    expect(rh.gain).toBeLessThan(HURDLE_BASE + MIN_GAIN);
+    expect(rh.gain).toBeLessThan(cardBar(normalizeProfile(p)));
     expect(rh.verdict).toMatch(/No|Marginal/);
     /* Without a 3%-everywhere card (no Robinhood), it's in and fills the Costco slot. */
     const noRH = optimalWallet(p, { filter: (c) => c.id !== "robinhood-gold", tag: "golden2-noRH" });

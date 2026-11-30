@@ -2,11 +2,11 @@ import React, { useState, useEffect, useMemo, useCallback } from "react";
 import CardDetail from "./components/v6/CardDetail.jsx";
 import Explore from "./components/v6/explore/Explore.jsx";
 import Checkout from "./components/v6/checkout/Checkout.jsx";
-import AppShell from "./components/v5/AppShell.jsx";
+import AppShell, { SubTabs } from "./components/v5/AppShell.jsx";
 import Survey from "./components/v5/survey/Survey.jsx";
 import { hydrateV5Record } from "./state/v5Profile.js";
 import { toLegacyProfile } from "./state/legacyBridge.js";
-import { shareHash, profileFromShareHash, SHARE_VERSION } from "./state/shareLink.js";
+import { shareHash, profileFromShareHash, isOwnShareHash, SHARE_VERSION } from "./state/shareLink.js";
 import Home from "./components/v6/Home.jsx";
 import Profile from "./components/v6/Profile.jsx";
 import Offers from "./components/v6/offers/Offers.jsx";
@@ -133,7 +133,7 @@ export default function App() {
   const [hasPlan, setHasPlan] = useState(false);
   const [surveyStep, setSurveyStep] = useState(null);   // step id when editing one answer from Profile
   const [refineStep, setRefineStep] = useState(null);   // "Refine" from the quick survey: full survey opens here
-  const [tab, setTab] = useState("home");   // home | checkout | offers | lab | explore | profile (§17)
+  const [tab, setTab] = useState("home");   // home | checkout (offers) | lab (explore) | hotels | strategies | profile
   const [hotelFilter, setHotelFilter] = useState(null);
   const [profile, setProfile] = useState(null);
   const [v5, setV5] = useState(null);
@@ -156,7 +156,10 @@ export default function App() {
       ]);
       /* A v5 share link (#p=, v3) shows the sender's wallet and plan. It is
          only a view: nothing is saved here until this person edits it. */
-      const shared = profileFromShareHash(window.location.hash);
+      /* Your own link (the address bar keeps it in step) opens your saved
+         profile: the link leaves out private credit answers. */
+      const own = rec.completedAt && isOwnShareHash(window.location.hash, rec.profile);
+      const shared = own ? null : profileFromShareHash(window.location.hash);
       if (shared) {
         setV5(shared);
         setWallet(shared.cardsHeld);
@@ -266,7 +269,8 @@ export default function App() {
       {tab === "home" && !hasPlan && <Welcome onStart={() => { setSurveyStep(null); setScreen("survey"); }} onGo={setTab} onOpenCard={openCard}
         onQuickDone={(p) => { window.scrollTo?.({ top: 0 }); applyV5(p); setHasPlan(true); setTab("home"); saveProfile(toLegacyProfile(p)); }}
         onRefine={(p) => { applyV5(p); setHasPlan(true); saveProfile(toLegacyProfile(p)); setRefineStep("travel"); setScreen("survey"); }} />}
-      {tab === "home" && hasPlan && <Home profile={v5} offers={offers} onOpenCard={openCard} onGo={setTab} onSetup={(step) => { setSurveyStep(typeof step === "string" ? step : null); setScreen("survey"); }} />}
+      {tab === "home" && hasPlan && <Home profile={v5} offers={offers} onOpenCard={openCard} onGo={setTab} onProfileChange={(d) => applyV5(saveV5Profile(d))} onSetup={(step) => { setSurveyStep(typeof step === "string" ? step : null); setScreen("survey"); }} />}
+      <SubTabs current={tab} onNavigate={(id) => { setTab(id); window.scrollTo?.({ top: 0 }); }} />
       {tab === "checkout" && <Checkout profile={v5} offers={offers} onOpenCard={openCard} onMarkAdded={markOfferAdded} />}
       {tab === "offers" && <Offers offers={offers} setOffers={(next) => { setOffers(next); saveOffers(next).catch(() => {}); }} profile={v5} />}
       {tab === "lab" && <WalletLab onEditAnswers={(step) => { setSurveyStep(step); setScreen("survey"); }} profile={v5} onSaveProfile={(d) => applyV5(saveV5Profile(d))} onOpenCard={openCard} onGo={setTab} />}

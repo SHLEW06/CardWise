@@ -21,6 +21,9 @@ import { multiplierCeiling } from "../../engine/v5/ceiling.js";
 import PlanAdvice from "./PlanAdvice.jsx";
 import BenefitsStrip, { benefitRowsFromValue } from "../v7/BenefitsStrip.jsx";
 import { Rise } from "../v7/motion/motion.jsx";
+import CardBarSetting from "../v7/CardBar.jsx";
+import { barWords } from "../../engine/v5/apply.js";
+import { LOAN_WAIT_MONTHS } from "../../engine/v5/lab.js";
 
 import { describeOffer, isLive, offerValueFor } from "../../engine/offers/offerModel.js";
 import { matchStore, rankPurchase } from "../../engine/v5/checkout.js";
@@ -33,7 +36,47 @@ const money = (n) => `$${Math.round(Math.abs(n)).toLocaleString("en-US")}`;
 
 export const nextMove = (profile) => buildPlan(profile).nextMove;
 
-export default function Home({ profile: raw, offers = [], onOpenCard, onGo, onSetup }) {
+/* "Now", "In 6 months", "After your loan (month 12)" … for the plan's order. */
+const whenWords = (t) => (!t.month ? "Now" : t.afterLoan && t.month === LOAN_WAIT_MONTHS ? `In ${t.month} months, after your loan` : `In ${t.month} months`);
+const HOW_VERB = { apply: "Get", upgrade: "Upgrade to", downgrade: "Switch to" };
+const capFirst = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+
+/* Home's "Your next move": the one thing to do, one gain number, the
+   person's bar in plain words, the plan in order (card 1 now, card 2 in 6
+   months) and the "cards to manage" setting. Right under the headline. */
+function NextMove({ move, plan, profile, onOpenCard, onProfileChange }) {
+  const steps = plan.timeline || [];
+  return (
+    <div className="panel next-move" id="next-move" data-testid="next-move">
+      <p className="t-eyebrow">Your next move</p>
+      <div className="next-move-row">
+        {move.cardId && <button className="next-move-photo" onClick={() => onOpenCard?.(move.cardId)} aria-label={`Open ${cardDisplayName(BY_ID[move.cardId])}`}><CardFace card={BY_ID[move.cardId]} /></button>}
+        <div className="next-move-copy">
+          <h2 className="t-h2">{move.title}</h2>
+          {move.impact > 0 && <p className="next-move-impact t-value" data-testid="next-move-gain">+{money(move.impact)} a year</p>}
+          <p className="t-caption">{move.sentence}</p>
+          {move.kind === "apply" && <p className="t-caption" data-testid="next-move-bar">{capFirst(barWords(profile))}, and this card clears it.</p>}
+          {move.when && <p className="t-caption next-move-when">{move.when}</p>}
+        </div>
+      </div>
+      {steps.length > 1 && (
+        <ol className="next-move-steps" data-testid="next-move-steps" aria-label="Your plan, in order">
+          {steps.map((t, i) => (
+            <li key={t.cardId} className="t-small">
+              <span className="next-move-step-n">Card {i + 1}</span>{" "}
+              <span className="next-move-step-when">{whenWords(t)}:</span>{" "}
+              <button className="link" onClick={() => onOpenCard?.(t.cardId)}>{HOW_VERB[t.how] || "Get"} the {cardDisplayName(BY_ID[t.cardId])}</button>
+            </li>
+          ))}
+        </ol>
+      )}
+      {onProfileChange && <CardBarSetting profile={plan.profile} onChange={onProfileChange} />}
+      {move.kind === "apply" && <WhyThisCard cardId={move.cardId} wallet={move.context || profile.cardsHeld} profile={profile} compact label="The math" />}
+    </div>
+  );
+}
+
+export default function Home({ profile: raw, offers = [], onOpenCard, onGo, onSetup, onProfileChange }) {
   const profile = useMemo(() => normalizeProfile(raw), [raw]);
   const cards = profile.cardsHeld.map((id) => BY_ID[id]).filter(Boolean);
   const s = useMemo(() => buildPlan(raw), [profile]);
@@ -84,9 +127,9 @@ export default function Home({ profile: raw, offers = [], onOpenCard, onGo, onSe
           <p className="t-lead">{move?.kind === "pay-balance" ? move.sentence : s.current.net < 0
             ? `Right now your fees cost more than you get back — your next move below fixes that.`
             : `That's after their yearly fees, across ${cards.length} card${cards.length === 1 ? "" : "s"}, counting only the perks you told us you'd use.`}</p>
+          {move && move.kind !== "pay-balance" && <NextMove move={move} plan={s} profile={profile} onOpenCard={onOpenCard} onProfileChange={onProfileChange} />}
           {move?.kind !== "pay-balance" && parts && <p className="t-small home-net-parts" data-testid="home-net-parts">Total net value: {money(parts.E)} in rewards + {money(parts.U)} in benefits − {money(parts.F)} in fees = {s.current.net < 0 ? "−" : ""}{money(s.current.net)} a year.</p>}
           <div className="home-actions">
-            {move && <a className="btn btn-signal" href="#next-move">See your next move <ArrowRight size={18} aria-hidden="true" /></a>}
             <SimulateCta testId="home-simulate" onClick={() => onGo?.("lab")} now={s.current.net} best={s.best.value.net} />
           </div>
           <div className="home-score">
@@ -118,21 +161,14 @@ export default function Home({ profile: raw, offers = [], onOpenCard, onGo, onSe
       </div>
 
       <div className="page home-below">
-        {move && (
+        {move?.kind === "pay-balance" && (
           <Reveal className="panel next-move" id="next-move">
             <p className="t-eyebrow">Your next move</p>
-            <div className="next-move-row">
-              {move.cardId && <button className="next-move-photo" onClick={() => onOpenCard?.(move.cardId)} aria-label={`Open ${cardDisplayName(BY_ID[move.cardId])}`}><CardFace card={BY_ID[move.cardId]} /></button>}
-              <div className="next-move-copy">
-                <h2 className="t-h2">{move.title}</h2>
-                {move.impact > 0 && <p className="next-move-impact t-value">+{money(move.impact)} a year</p>}
-                <p className="t-caption">{move.sentence}</p>
-                {move.when && <p className="t-caption next-move-when">{move.when}</p>}
-              </div>
-            </div>
-            {move.kind === "apply" && <WhyThisCard cardId={move.cardId} wallet={move.context || profile.cardsHeld} profile={profile} />}
+            <h2 className="t-h2">{move.title}</h2>
+            <p className="t-caption">{move.sentence}</p>
           </Reveal>
         )}
+        {!move && onProfileChange && <Reveal className="panel"><CardBarSetting profile={s.profile} onChange={onProfileChange} /></Reveal>}
         <PlanAdvice plan={s} onEdit={onSetup} hideFirstAction />
 
         <Rise scroll i={1}>

@@ -8,7 +8,8 @@ import "@testing-library/jest-dom/vitest";
 import { normalizeProfile } from "../engine/profileDefaults.js";
 import { optimalWallet, walletValue, slotsFor, MIN_GAIN } from "../engine/v5/methodology.js";
 import { applyTimeline, timelineLabel, APPLY_SPACING_MONTHS } from "../engine/v5/lab.js";
-import { applicationHurdle, worthVerdict, explainCard, keeperHotelOptions, airlineKeeperValue, HURDLE_BASE, HURDLE_524_SLOT, HURDLE_LOAN_SOON } from "../engine/v5/apply.js";
+import { applicationHurdle, worthVerdict, explainCard, keeperHotelOptions, airlineKeeperValue, HURDLE_524_SLOT, HURDLE_LOAN_SOON } from "../engine/v5/apply.js";
+import { DEFAULT_NEW_CARD_THRESHOLD } from "../engine/profileDefaults.js";
 import { BAG_FEE } from "../data/benefitUsage.js";
 import WhyThisCard from "../components/v7/WhyThisCard.jsx";
 import { BY_ID } from "../data/cards/index.js";
@@ -26,7 +27,11 @@ const ME = { wants: "both", groceryStore: "supermarket", rotatingActivation: "ye
 };
 
 describe("C1 · is it worth the application?", () => {
-  it("base $75; + a 5/24 slot for a non-Chase card when a Chase card is in the plan; + big loan in 12–24 months", () => {
+  it("the person's bar ($0 / $25 / $75, skipped = $25); + a 5/24 slot for a non-Chase card when a Chase card is in the plan; + big loan in 12–24 months", () => {
+    const HURDLE_BASE = DEFAULT_NEW_CARD_THRESHOLD;
+    for (const t of [0, 25, 75]) expect(applicationHurdle(BY_ID.bcp, normalizeProfile({ newCardThreshold: t }), ["bcp"]).total).toBe(t);
+    expect(applicationHurdle(BY_ID.bcp, normalizeProfile({ newCardThreshold: 0 }), ["bcp"]).parts).toEqual([]);
+    expect(applicationHurdle(BY_ID.bcp, normalizeProfile({ newCardThreshold: 40 }), ["bcp"]).total).toBe(DEFAULT_NEW_CARD_THRESHOLD);   // not a choice → the default
     const p = normalizeProfile({ wants: "both", groceryStore: "supermarket", rotatingActivation: "yes",  credit: { newCards24mo: 2 } });
     expect(applicationHurdle(BY_ID.bcp, p, ["bcp"]).total).toBe(HURDLE_BASE);
     expect(applicationHurdle(BY_ID.bcp, p, ["bcp", "csp"]).total).toBe(HURDLE_BASE + HURDLE_524_SLOT);
@@ -35,21 +40,29 @@ describe("C1 · is it worth the application?", () => {
     expect(applicationHurdle(BY_ID.bcp, normalizeProfile({ wants: "both", groceryStore: "supermarket", rotatingActivation: "yes",  credit: { loan: "12-24" } }), ["bcp"]).total).toBe(HURDLE_BASE + HURDLE_LOAN_SOON);
     expect(applicationHurdle(BY_ID.bcp, normalizeProfile({ wants: "both", groceryStore: "supermarket", rotatingActivation: "yes",  cardsHeld: ["bcp"] }), ["bcp"]).total).toBe(0);
   });
-  it("optional: a welcome bonus offsets the first-year hurdle", () => {
+  it("optional: a welcome bonus offsets the situational costs, never the person's own bar", () => {
     const off = applicationHurdle(BY_ID.bcp, normalizeProfile({ wants: "both", groceryStore: "supermarket", rotatingActivation: "yes",  bonusOffsetsHurdle: true }), ["bcp"]);
-    expect(off.total).toBe(Math.max(0, HURDLE_BASE - (BY_ID.bcp.sub?.estimatedValueUsd || 0)));
+    expect(off.total).toBe(DEFAULT_NEW_CARD_THRESHOLD);
+    const loan = applicationHurdle(BY_ID.bcp, normalizeProfile({ bonusOffsetsHurdle: true, credit: { loan: "12-24" } }), ["bcp"]);
+    expect(loan.total).toBe(DEFAULT_NEW_CARD_THRESHOLD + Math.max(0, HURDLE_LOAN_SOON - (BY_ID.bcp.sub?.estimatedValueUsd || 0)));
   });
   it("Yes / Marginal / No", () => {
     expect(worthVerdict(200, 75)).toBe("Yes");
     expect(worthVerdict(100, 75)).toBe("Marginal");
     expect(worthVerdict(60, 75)).toBe("No");
   });
-  it("every card the optimizer says to apply for clears its hurdle (+ the minimum gain)", () => {
+  /* one set of 9 exact searches for both checks (slow under a full parallel run) */
+  it("every card the optimizer says to apply for clears its hurdle (which starts at the person's bar); a higher bar never recommends more cards", () => {
     for (const p of [ME, { ...ME, cardsHeld: [] }, { feeBudget: 300 }]) {
-      const r = optimalWallet(p);
-      for (const [id, w] of Object.entries(r.worth)) expect(w.gain - w.hurdle, id).toBeGreaterThanOrEqual(MIN_GAIN - 1);
+      const n = [0, 25, 75].map((t) => {
+        const r = optimalWallet({ ...p, newCardThreshold: t });
+        for (const [id, w] of Object.entries(r.worth)) { expect(w.hurdle, id).toBeGreaterThanOrEqual(t); expect(w.gain - w.hurdle, id).toBeGreaterThanOrEqual(-1); }
+        return r.wallet.length;
+      });
+      expect(n[0]).toBeGreaterThanOrEqual(n[1]);
+      expect(n[1]).toBeGreaterThanOrEqual(n[2]);
     }
-  });
+  }, 120000);
   it("a big loan within 12 months holds every new card until after it; one new card per 6 months", () => {
     const t = applyTimeline(["csp", "bcp"], { credit: { loan: "12" } });
     expect(t.map((x) => x.month)).toEqual([12, 12 + APPLY_SPACING_MONTHS]);
@@ -92,7 +105,7 @@ describe("C3 · Why this card?", () => {
     for (const l of e.lanes) expect(l.pct).toBeCloseTo(4, 6);
     const pp = e.lounge.find((l) => /Priority Pass/.test(l.network));
     expect(pp.visits).toBe(4);
-    expect(e.hurdle.total).toBeGreaterThanOrEqual(HURDLE_BASE);
+    expect(e.hurdle.total).toBeGreaterThanOrEqual(DEFAULT_NEW_CARD_THRESHOLD);
   });
   it("renders a plain sentence and the math on demand", () => {
     render(<WhyThisCard cardId="usb-altitude-connect" wallet={ME.cardsHeld} profile={ME} />);

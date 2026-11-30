@@ -31,14 +31,18 @@ it("Green records $219 CLEAR and 3X broad travel", () => {
   for (const cat of ["flights", "hotels", "rentals", "transit"]) expect(earnRate(c,cat,normalizeProfile({}))).toBe(3);
   expect(c.earnRatesChecked).toBe("2026-11-25");
 });
-it("Autograph phone plans earn 3X; utilities earn 1X", () => {
+it("Autograph phone plans earn 3X; utilities earn 1X (paid by bank while the 2.5% utility card fee applies)", () => {
   const c = BY_ID["wf-autograph"];
   const phone = walletValue([c.id], { spend: { phone: 100 }, phonePlanShare: 1 });
-  const utilities = walletValue([c.id], { spend: { phone: 100 }, phonePlanShare: 0 });
-  const unknown = walletValue([c.id], { spend: { phone: 100 } });
+  const utilities = walletValue([c.id], { spend: { phone: 100 }, phonePlanShare: 0, utilityNoCardFee: true });
+  const unknown = walletValue([c.id], { spend: { phone: 100 }, utilityNoCardFee: true });
   expect(phone.E).toBe(36);
   expect(utilities.E).toBe(12);
   expect(unknown.E).toBe(12);
+  /* 1% back against a 2.5% fee: the bill goes to the bank account, never the card. */
+  const withFee = walletValue([c.id], { spend: { phone: 100 }, phonePlanShare: 0 });
+  expect(withFee.E).toBe(0);
+  expect(withFee.earning.byBucket.utilities).toBeUndefined();
 });
 
 it("Freedom Rise is an unsecured starter for non-students with no history", () => {

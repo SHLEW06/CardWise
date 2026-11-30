@@ -6,11 +6,12 @@
    will fill (`slots` prop) so the page structure is final now.
    ========================================================================== */
 const LOUNGE_WORDS = { no: "not at all", sometimes: "a few visits a year", yes: "most trips", later: "decide later" };
+import { UTILITY_CARD_FEE_PCT } from "../../engine/v5/value.js";
 import React, { useEffect, useMemo, useState } from "react";
 import { loadStrategies } from "../../firebase/firestore.js";
 import { ChevronRight } from "lucide-react";
 import { BY_ID } from "../../data/cards/index.js";
-import { annualSpend } from "../../engine/profileDefaults.js";
+import { annualSpend, thresholdOption } from "../../engine/profileDefaults.js";
 import { loadV5Profile, saveV5Profile } from "../../state/v5Profile.js";
 import { useAuth } from "../../firebase/useAuth.js";
 import { cardDisplayName } from "../../data/cardNames.js";
@@ -43,6 +44,7 @@ export function answerSummaries(p) {
       return rows.length ? rows.join(" · ") : "None picked";
     })() },
     { step: "fee", title: "Memberships", value: p.memberships.length ? p.memberships.join(", ") : "None" },
+    { step: "manage", title: "Cards to manage", value: `${thresholdOption(p.newCardThreshold).label}${p.newCardThreshold ? ` — a card has to add more than $${p.newCardThreshold} a year` : " — any card that pays off"}` },
     { step: "credit", title: "Credit", value: `${p.credit.score ? `About ${p.credit.score}` : "Score not given"} · ${p.credit.newCards24mo} new cards in 2 years` },
   ];
 }
@@ -76,6 +78,19 @@ export default function Profile({ onEditStep, onRestart, onProfileChange, onOpen
             </li>
           ))}
         </ul>
+      </Reveal>
+
+      <Reveal i={2} className="panel profile-block" id="bills">
+        <h2 className="t-h2">Bills</h2>
+        <label className="profile-row profile-switch" data-testid="utility-fee-switch">
+          <span>
+            My utility doesn't charge a card fee
+            <span className="t-caption"> — {profile.utilityNoCardFee
+              ? "your utilities bucket earns at each card's full rate."
+              : `we assume utilities charge about ${UTILITY_CARD_FEE_PCT}% to pay by card, so they're paid from your bank unless a card earns more than that.`}</span>
+          </span>
+          <input type="checkbox" role="switch" checked={!!profile.utilityNoCardFee} onChange={(e) => save({ utilityNoCardFee: e.target.checked })} />
+        </label>
       </Reveal>
 
       {/* v7c 5d-2.5: no fee budget — the optimizer has no fee cap. */}

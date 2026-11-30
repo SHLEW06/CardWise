@@ -128,7 +128,7 @@ describe("5e · results get two tabs", () => {
     expect(screen.getByText("Get now")).toBeInTheDocument();
     fireEvent.click(within(tabs).getByRole("tab", { name: "Your plan" }));
     const plan = screen.getByTestId("plan-timeline");
-    expect(within(plan).getAllByText(/a year from then on, after the application cost/).length).toBeGreaterThan(0);
+    expect(within(plan).getAllByText(/a year from then on, beyond your \$25 bar for a new card/).length).toBeGreaterThan(0);
     expect(screen.queryByText("Get now")).toBeNull();
   });
 });

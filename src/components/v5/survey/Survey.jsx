@@ -23,6 +23,7 @@ import { TermRow } from "../../v7/quick/Glossary.jsx";
 import HotelBudget from "../../v7/HotelBudget.jsx";
 import { TravelCompany } from "../../v7/Specialty.jsx";
 import { FeeLimitChoice, FeeLimitCost } from "../../v7/FeeLimit.jsx";
+import { CardBarChoice } from "../../v7/CardBar.jsx";
 import { SPEND_PRESETS, SCORE_BUCKETS, withSpendYear, withMonthlySpend, normalizeProfile } from "../../../engine/profileDefaults.js";
 
 import { searchPlaces, placeName, placeShort, isIntl, suggestRoutes, ROUTE_DATA_SOURCE } from "../../../engine/v5/tripRoutes.js";
@@ -162,6 +163,19 @@ function Step({ id, d, set, mode, headRef, onEdit }) {
             <legend className="t-h3" id="fee-limit-q">Is there a most you'd pay in yearly card fees, in total?</legend>
             <FeeLimitChoice value={d.feeLimit ?? null} onChange={(feeLimit) => set({ feeLimit })} id="fee-limit" />
             <p className="t-caption">With no limit, a card is in only if it pays for itself after its fee. A limit keeps out anything over it, and we'll show you what that costs.</p>
+          </fieldset>
+        </>
+      );
+    case "manage":
+      return (
+        <>
+          <Head headRef={headRef} eyebrow="Cards to manage" title="How many cards are you willing to manage?"
+            sub="Each card is one more bill, app and due date. Tell us how much a card has to be worth before it's worth that. Skip this and we'll use “A few”."
+            why="More cards can earn more, but only if you keep track of them." />
+          <fieldset className="survey-group">
+            <legend className="t-h3" id="survey-card-bar-q">Cards you're willing to manage</legend>
+            <CardBarChoice id="survey-card-bar" value={d.newCardThreshold} onChange={(newCardThreshold) => set({ newCardThreshold }, ["newCardThreshold"])} />
+            <p className="t-caption">You can change this any time on Home, where we show what each choice earns.</p>
           </fieldset>
         </>
       );

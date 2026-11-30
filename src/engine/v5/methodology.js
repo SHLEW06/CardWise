@@ -17,7 +17,7 @@ import { CARDS, BY_ID } from "../../data/cards/index.js";
 import { normalizeProfile, totalAnnualSpend, annualSpend } from "../profileDefaults.js";
 import {
   allocateSpend, lanesFor, buckets, walletCpp, benefitBreakdown, cardFee, loungeTotal, earnRate,
-  rolesFor, cardBrand, pickedBrand, HOTEL_CURRENCIES, AIRLINE_CURRENCIES, directBase, profilePools,
+  rolesFor, cardBrand, pickedBrand, HOTEL_CURRENCIES, AIRLINE_CURRENCIES, directBase, profilePools, cardFeePct,
 } from "./value.js";
 import { sharePools } from "../../data/perkHabits.js";
 import { applyNightBudget } from "./hotelCredits.js";
@@ -25,15 +25,18 @@ import { cardPointValue, isUnlocked, CASH_LIKE } from "./pointValues.js";
 import { TRANSFER_RULES } from "../../data/programs.js";
 import { BANK_CURRENCIES, backPct } from "./valuation.js";
 import { spendThreshold } from "../../data/creditClass.js";
-import { applicationHurdle, minHurdle, worthVerdict, keeperHotelOptions, airlineKeeperValue } from "./apply.js";
+import { applicationHurdle, minHurdle, worthVerdict, keeperHotelOptions, airlineKeeperValue, cardBar } from "./apply.js";
+import { DEFAULT_NEW_CARD_THRESHOLD } from "../profileDefaults.js";
 
 export const BASELINE_PCT = 2;           // "Rewards over a 2% card"
 export const MAX_CANDIDATES = 50;
 export const C1_PERSONAL_LIMIT = 2;      // Capital One: about two personal cards at a time
-/* A card has to add more than this a year to be worth carrying (v5's
-   MIN_GAIN, kept): the search scores N − MIN_GAIN × cards, so a sixth card
-   that adds $5 never makes the lineup. Reported N has no friction. */
-export const MIN_GAIN = 25;
+/* A card has to add more than the person's bar a year to be worth carrying
+   ("How many cards are you willing to manage?": $0 / $25 / $75, skipped =
+   $25 — apply.js cardBar). The search scores N − bar × cards (a card to apply
+   for: its application hurdle, which starts at the bar). Reported N has no
+   friction. MIN_GAIN is the default bar, kept for older callers. */
+export const MIN_GAIN = DEFAULT_NEW_CARD_THRESHOLD;
 /* v7c 5d-2.3: a second card from a hotel or airline program already in the
    wallet must add at least this much more (a "clearly positive" net). */
 export const SAME_PROGRAM_MIN = 50;
@@ -124,7 +127,11 @@ function conflicts(a, b, elig) {
 
 export const baseline = (profile) => {
   const a = annualSpend(profile);
-  return ((totalAnnualSpend(profile) - (a.rent || 0)) * BASELINE_PCT) / 100;
+  /* The 2% card pays the same utility card fee as any card (and pays by
+     bank when that nets less than 0). */
+  const fee = cardFeePct("utilities", profile);
+  const utilities = fee ? buckets(profile).utilities || 0 : 0;
+  return ((totalAnnualSpend(profile) - (a.rent || 0) - utilities) * BASELINE_PCT + utilities * Math.max(0, BASELINE_PCT - fee)) / 100;
 };
 
 /** Welcome bonus $ (shown as "Year-one bonus"; only in N when includeBonus). */
@@ -408,11 +415,13 @@ export function optimalWallet(rawProfile, options = {}) {
     }
     return n * SAME_PROGRAM_MIN;
   };
-  const hurdleOfBase = hurdleOf;
-  const costOf = (set) => hurdleOfBase(set) + samePenalty(set);
+  /* Every card pays the person's bar: a card to apply for through its
+     hurdle (bar + situational costs), any other card directly. */
+  const bar = cardBar(profile);
+  const costOf = (set) => hurdleOf(set) + bar * set.filter((c) => !isApply(c)).length + samePenalty(set);
   const consider = (set) => {
     if (!feasible(set)) return;
-    const v = ev.eval(set).N - MIN_GAIN * set.length - costOf(set);
+    const v = ev.eval(set).N - costOf(set);
     if (!best || v > best.N + EPS || (Math.abs(v - best.N) <= EPS && set.length < best.set.length)) best = { N: v, set: [...set] };
   };
 
@@ -438,7 +447,7 @@ export function optimalWallet(rawProfile, options = {}) {
       const cur = ev.eval(set).N - costOf(set);
       for (const c of cands) {
         if (!fitsWith(set, c, feesSoFar)) continue;
-        const g = ev.eval([...set, c]).N - costOf([...set, c]) - cur - MIN_GAIN;
+        const g = ev.eval([...set, c]).N - costOf([...set, c]) - cur;
         if (g > EPS && (!pick || g > pick.g)) pick = { c, g };
       }
       if (!pick) break;
@@ -461,7 +470,7 @@ export function optimalWallet(rawProfile, options = {}) {
     /* Hurdles only grow as cards join (a Chase card in the plan adds 5/24
        slot costs to the others), so today's hurdles + the smallest possible
        hurdle per added card keep this an upper bound. */
-    const here = evo.eval(set).N - MIN_GAIN * set.length - costOf(set);
+    const here = evo.eval(set).N - costOf(set);
     const gains = [];
     /* A must-have list not met yet: any feasible extension adds one of
        those cards, so the bound is its best gain (even if negative) plus
@@ -471,7 +480,7 @@ export function optimalWallet(rawProfile, options = {}) {
     for (let j = from; j < order.length; j++) {
       const c = order[j];
       if (!fitsWith(set, c, feesSoFar)) continue;
-      const g = evo.eval([...set, c]).N - evo.eval(set).N - MIN_GAIN - (isApply(c) ? lowHurdle : 0);
+      const g = evo.eval([...set, c]).N - evo.eval(set).N - (isApply(c) ? lowHurdle : bar);
       if (needMust && mustOneOf.includes(c.id)) mustGain = Math.max(mustGain, g);
       if (g > 0) gains.push(g);
     }

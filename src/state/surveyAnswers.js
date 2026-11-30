@@ -13,6 +13,7 @@ export const STEP_DEFS = [
   { id: "travel", title: "Travel", star: true },
   { id: "brands", title: "Card perks", star: true },
   { id: "fee", title: "Memberships", star: true },   // v7c 5d-2.5: was "Fee budget" (id kept for saved links)
+  { id: "manage", title: "Cards to manage", star: true },
   { id: "credit", title: "Credit", star: true },
   { id: "points", title: "Point values", star: false },
   { id: "yourPoints", title: "Your points", star: false },

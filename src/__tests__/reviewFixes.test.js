@@ -119,10 +119,13 @@ describe("fee limits are strict (review #5)", () => {
 
 describe("share links carry the wallet (review #6)", () => {
   const personas = JSON.parse(readFileSync(`${process.cwd()}/cardwise_personas_200.json`, "utf8")).personas;
-  it("round-trips 30 personas to the same plan", () => {
+  it("round-trips 30 personas to the same plan (private credit answers left out)", () => {
     for (const per of personas.slice(0, 30)) {
-      const p = normalizeProfile(per.profile);
-      const back = profileFromShareHash(shareHash(p));
+      /* The link never carries score, balance, APR or payment behavior, so
+         compare against the same profile without them. */
+      const full = normalizeProfile(per.profile);
+      const p = normalizeProfile({ ...full, paymentBehavior: null, averageBalance: null, apr: null, credit: { ...full.credit, score: null, noHistory: false } });
+      const back = profileFromShareHash(shareHash(full));
       expect(back.cardsHeld).toEqual(p.cardsHeld);
       const a = buildPlan(p, { followUps: false }), b = buildPlan(back, { followUps: false });
       expect(b.wallet).toEqual(a.wallet);

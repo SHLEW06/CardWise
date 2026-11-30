@@ -148,12 +148,12 @@ describe("5b.6 · Worth applying? on counted value only", () => {
     const w = screen.getByTestId("worth-applying");
     expect(w).toHaveTextContent(/Worth applying\? Not worth it for you — your other cards already earn as much on your spending, and none of its perks match your answers\./);
   });
-  it("a Yes leads with the net after the application cost", () => {
+  it("a Yes leads with the net beyond the person's bar for a new card", () => {
     const p = normalizeProfile({ wants: "both", groceryStore: "supermarket", rotatingActivation: "yes",  cardsHeld: ["freedom-unlimited"], spend: { dining: 1500, groceries: 1500 } });
     const e = explainCard("amex-gold", ["freedom-unlimited"], p, walletValue);
     expect(e.verdict).toBe("Yes");
     render(<WhyThisCard cardId="amex-gold" wallet={["freedom-unlimited"]} profile={p} />);
-    expect(screen.getByTestId("worth-applying")).toHaveTextContent(new RegExp(`Yes — \\+\\$${Math.round(e.net).toLocaleString("en-US")} a year after the \\$${e.hurdle.total} application cost`));
+    expect(screen.getByTestId("worth-applying")).toHaveTextContent(new RegExp(`Yes — \\+\\$${Math.round(e.net).toLocaleString("en-US")} a year beyond your \\$${e.hurdle.total} bar for a new card`));
   });
 });
 

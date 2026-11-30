@@ -21,6 +21,15 @@
 .v5 .next-move-row { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 20px; align-items: center; }
 .v5 .next-move-copy { display: grid; gap: 6px; }
 .v5 .next-move-impact { font-size: 1.25rem; margin: 0; }
+/* the next move sits in the hero copy, right under the headline */
+.v5 .home-copy .next-move { width: 100%; justify-self: stretch; }
+.v5 .home-copy .next-move-row { grid-template-columns: 112px minmax(0, 1fr); }
+.v5 .next-move-steps { list-style: none; margin: 0; padding: 12px 0 0; border-top: 1px solid var(--hair); display: grid; gap: 6px; }
+.v5 .next-move-step-n { color: var(--ink-2); font-variant-numeric: lining-nums; }
+.v5 .next-move-step-when { font-weight: 600; }
+.v5 .card-bar { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--hair); }
+.v5 .card-bar .chip-wrap { gap: 8px; }
+.v5 .card-bar-outcomes { margin: 0; font-variant-numeric: tabular-nums lining-nums; }
 .v5 .near-strip { display: grid; gap: 10px; }
 .v5 .near-strip .t-eyebrow { display: flex; align-items: center; gap: 6px; }
 .v5 .near-strip-list { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; }

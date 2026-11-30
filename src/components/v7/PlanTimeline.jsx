@@ -6,6 +6,8 @@ import React, { useMemo } from "react";
 import { BY_ID } from "../../data/cards/index.js";
 import { cardDisplayName } from "../../data/cardNames.js";
 import { planRoadmap } from "../../engine/v5/futurePlan.js";
+import { cardBar } from "../../engine/v5/apply.js";
+import { normalizeProfile } from "../../engine/profileDefaults.js";
 import CardFace from "../v5/CardFace.jsx";
 
 const signed = (n) => `${n >= 0 ? "+" : "−"}$${Math.round(Math.abs(n)).toLocaleString("en-US")}`;
@@ -14,6 +16,7 @@ const HOW = { apply: "Apply", upgrade: "Upgrade path", downgrade: "Downgrade", c
 export default function PlanTimeline({ profile, today }) {
   const r = useMemo(() => planRoadmap(profile, today ? { today } : {}), [profile, today]);
   const grow = r.growth?.change === "grow";
+  const bar = cardBar(normalizeProfile(profile));
   return (
     <div className="plan-timeline" data-testid="plan-timeline">
       {!grow && <p className="t-caption">Your spending stays about the same, so the plan is today's best wallet, one new card at a time. Tell us if it'll grow (the "Will your spending change?" step) to plan ahead.</p>}
@@ -30,7 +33,7 @@ export default function PlanTimeline({ profile, today }) {
             {s.cardId && <span className="plan-photo"><CardFace card={BY_ID[s.cardId]} /></span>}
             <span className="timeline-name">{s.cardId ? `${HOW[s.how] || "Apply"}: ${cardDisplayName(BY_ID[s.cardId])}` : "Change"}</span>
             <span className="t-caption plan-why">{s.why}</span>
-            {s.cardId && <span className="num-ui plan-net">{signed(s.net)} a year from then on, after the application cost</span>}
+            {s.cardId && <span className="num-ui plan-net">{signed(s.net)} a year from then on{s.how === "apply" && bar > 0 ? `, beyond your $${bar} bar for a new card` : ""}</span>}
             {s.notes.map((n) => <span key={n} className="t-caption">{n}</span>)}
             {s.drop.map((x) => (
               <span key={x.cardId} className="t-caption plan-drop">{x.action === "downgrade" ? `Downgrade your ${cardDisplayName(BY_ID[x.cardId])} to the ${cardDisplayName(BY_ID[x.to])}` : `Cancel your ${cardDisplayName(BY_ID[x.cardId])}`} — it stops paying for itself.</span>

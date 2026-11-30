@@ -90,6 +90,16 @@ export const LOAN_ANSWERS = ["none", "12-24", "12"];
 export const DEFAULT_MAX_CARDS = 6;
 /* v5 only: how many NEW cards the old heuristic recommended at most. */
 export const DEFAULT_NEW_CARD_COMFORT = 3;
+/* "How many cards are you willing to manage?" — the most a card has to add a
+   year before it's worth carrying ($ a year, per card). It replaces the old
+   fixed $25 per card + $75 application cost. A skipped answer is "A few". */
+export const NEW_CARD_THRESHOLDS = Object.freeze([
+  { key: "max", value: 0, label: "As many as pay off", short: "Max", sub: "Any card that adds money after its fee." },
+  { key: "few", value: 25, label: "A few", short: "A few", sub: "A card has to add more than $25 a year." },
+  { key: "simple", value: 75, label: "Keep it simple", short: "Simpler", sub: "A card has to add more than $75 a year." },
+]);
+export const DEFAULT_NEW_CARD_THRESHOLD = 25;
+export const thresholdOption = (value) => NEW_CARD_THRESHOLDS.find((o) => o.value === value) || NEW_CARD_THRESHOLDS[1];
 
 export const DEFAULT_PROFILE = Object.freeze({
   cardsHeld: [],
@@ -430,6 +440,8 @@ export function normalizeProfile(p = {}) {
     includeBonus: !!p.includeBonus,
     maxCards: Number.isFinite(p.maxCards) ? Math.max(1, Math.min(10, p.maxCards)) : d.maxCards,
     feeLimit: Number.isFinite(p.feeLimit) && p.feeLimit >= 0 ? Math.round(p.feeLimit) : null,
+    newCardThreshold: NEW_CARD_THRESHOLDS.some((o) => o.value === p.newCardThreshold) ? p.newCardThreshold : DEFAULT_NEW_CARD_THRESHOLD,
+    utilityNoCardFee: p.utilityNoCardFee === true,   // "My utility doesn't charge a card fee"
     benefitOverrides: cleanOverrides(p.benefitOverrides),
     targetStrategy: typeof p.targetStrategy === "string" ? p.targetStrategy : null,   // v7f Part 3: "Use this strategy"
     /* v7f Part 1: hotel marks ("stay" | "expensive" | "style") and the rates
@@ -496,7 +508,7 @@ export function annualSpend(profile) {
 
 export function missingAnswers(p) {
   const keys = [];
-  for (const k of ["wants", "maxCards", "newCardComfort", "isStudent", "canAffordDeposit", "paymentBehavior", "rotatingActivation", "groceryStore", "phonePlanShare", "memberships", "biltCashAnnualUse"])
+  for (const k of ["wants", "maxCards", "newCardComfort", "isStudent", "canAffordDeposit", "paymentBehavior", "rotatingActivation", "groceryStore", "phonePlanShare", "memberships", "biltCashAnnualUse", "newCardThreshold"])
     if (p[k] == null) keys.push(k);
   for (const k of ["bags", "lounges", "hotelNights", "hotelChoice", "booking", "companions", "hotelBudget", "hotelMarkup", "hotelTaxes", "breakfast", "onProperty", "stayStyle", "airlinePerks"])
     if (p.travel?.[k] == null && !(k === "hotelChoice" && (p.brands?.hotelsPicked || p.brands?.hotels || []).length) && !(k === "hotelNights" && (p.travel?.tripRows || []).some(r => r.nights != null))) keys.push(`travel.${k}`);

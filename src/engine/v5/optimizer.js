@@ -92,6 +92,9 @@ function sentenceFor(card, profile, value, extra = {}) {
   if (lounge && roles.includes("Lounge card") && ["yes", "sometimes"].includes(profile.travel.lounges) && fee > 0) {
     return `Because you said lounges matter and you fly ${tripsText(trips)} a year, its lounges and credits — about ${money(counted)} a year to you — ${counted >= fee ? "cover" : "cover most of"} the ${money(fee)} fee.`;
   }
+  if (lounge && ["yes", "sometimes"].includes(profile.travel.lounges) && fee === 0 && counted > 0) {
+    return `Because you said lounges matter and you fly ${tripsText(trips)} a year, its lounge visits are worth about ${money(counted)} a year to you, with no yearly fee.`;
+  }
   if (brand && profile.brands.hotels.includes(brand) && fee > 0 && counted > 0) {
     const night = value.benefits.some((b) => b.cardId === card.id && b.kind === "freeNight");
     return `Because you picked ${brandName(brand)}, the ${night ? "free night and hotel perks" : "hotel benefits"} ${counted >= fee ? "pay for" : "cover most of"} the ${money(fee)} fee.`;

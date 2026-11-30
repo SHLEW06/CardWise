@@ -18,7 +18,7 @@ import Backdrop from "./Backdrop.jsx";
 import { Reveal, CountUp } from "./motion.jsx";
 import { cardDetail, approvalChip, availabilityOf } from "../../engine/v5/explore.js";
 import { optimalWallet, walletValue } from "../../engine/v5/methodology.js";
-import { explainCard } from "../../engine/v5/apply.js";
+import { explainCard, hurdleWords } from "../../engine/v5/apply.js";
 import { pointsChip, partnerShortName } from "../../engine/v5/pointValues.js";
 import { directBase, cardBrand, HOTEL_CURRENCIES, AIRLINE_CURRENCIES } from "../../engine/v5/value.js";
 import { loungeCoverage } from "../../engine/airportFit.js";
@@ -149,7 +149,7 @@ export default function CardDetail({ cardId, profile: raw, onClose, onToggleOwn,
               </>
             ) : (
               <>
-                <p className="detail-value" data-testid="detail-headline"><span className="t-big">{valueLabel} ≈ <CountUp value={Math.max(0, value)} display /></span><span className="detail-unit"> a year to you{e.hurdle?.total ? " after the application cost" : ""}</span></p>
+                <p className="detail-value" data-testid="detail-headline"><span className="t-big">{valueLabel} ≈ <CountUp value={Math.max(0, value)} display /></span><span className="detail-unit"> a year to you{hurdleWords(e.hurdle) ? `, beyond ${hurdleWords(e.hurdle)}` : ""}</span></p>
                 <p className="t-lead" data-testid="why-line">{value > 0 ? whyLine(d, e) : "Doesn't add value for you — your other cards already earn this, or the fee outweighs what you'd use."}</p>
               </>
             )}

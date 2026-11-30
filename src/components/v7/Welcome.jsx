@@ -56,7 +56,7 @@ export default function Welcome({ onStart, onGo, onOpenCard, onQuickDone, onRefi
           <button className="btn btn-quiet" onClick={onStart} data-testid="welcome-start">Take the full survey <ArrowRight size={16} aria-hidden="true" /></button>
           <button className="btn btn-quiet" onClick={() => onGo("explore")}><Compass size={16} aria-hidden="true" /> Browse cards</button>
           <SimulateCta testId="welcome-simulate" onClick={() => onGo("lab")} />
-          <button className="btn btn-quiet" onClick={() => onGo("hotels")}><BedDouble size={16} aria-hidden="true" /> Edit / THC / FHR hotels</button>
+          <button className="btn btn-quiet" onClick={() => onGo("hotels")}><BedDouble size={16} aria-hidden="true" /> Luxury hotels</button>
         </div>
       </section>
 

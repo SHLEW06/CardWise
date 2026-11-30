@@ -27,7 +27,8 @@ describe("practical rules: catch-all and foundation cards", () => {
   });
 
   it("a near-tie goes to the catch-all (P02: Altitude Go led Active Cash by $1)", () => {
-    const p = plan(persona("P02"));
+    /* "Keep it simple" ($75 a card): one card, and the near-tie goes to the catch-all. */
+    const p = plan({ ...persona("P02"), newCardThreshold: 75 });
     expect(p.wallet).toEqual(["active-cash"]);
     expect(firstApply(p)).toBe("active-cash");
   });

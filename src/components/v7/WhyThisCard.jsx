@@ -1,12 +1,12 @@
 /* "Why this card?" (v7 Part C3): what one card adds to a wallet, in
    numbers — each spend lane it takes over (its rate vs what had it, $
    difference), each benefit counted, lounge visits × value × coverage, the
-   fee, the application hurdle and the net. Same math as the optimizer
+   fee, the person's bar for a new card (and any 5/24 or loan cost) and the net. Same math as the optimizer
    (engine/v5/apply.js explainCard). Plain block: label, sentence, then the
    table on "Show the math" — no left-border accents. */
 import React, { useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { explainCard, VERDICT_TEXT } from "../../engine/v5/apply.js";
+import { explainCard, VERDICT_TEXT, hurdleWords } from "../../engine/v5/apply.js";
 import { walletValue } from "../../engine/v5/methodology.js";
 import { BY_ID } from "../../data/cards/index.js";
 import { cardDisplayName } from "../../data/cardNames.js";
@@ -30,11 +30,14 @@ export function whySentence(e) {
   if (top.length) bits.push(`earns more on ${top.join(" and ")}`);
   if (e.benefitTotal > 0) bits.push(`${money(e.benefitTotal)} in benefits you'd use`);
   const fee = e.fee ? `, minus its ${money(e.fee)} fee` : "";
-  const hurdle = e.hurdle.total ? `, and it has to clear a ${money(e.hurdle.total)} application cost` : "";
-  return `${card} ${bits.join(" and ") || "adds little here"}${fee}${hurdle}: ${signed(e.net)} a year${e.held ? "" : " after that cost"}.`;
+  const bar = hurdleWords(e.hurdle);
+  const hurdle = bar ? `, and it has to clear ${bar}` : "";
+  return `${card} ${bits.join(" and ") || "adds little here"}${fee}${hurdle}: ${signed(e.net)} a year${bar ? " beyond that" : ""}.`;
 }
 
-export default function WhyThisCard({ cardId, wallet = [], profile, open: startOpen = false, label = "Why this card?" }) {
+/* compact: only the label and "Show the math" (Home shows one gain number
+   for the next card and says the bar itself). */
+export default function WhyThisCard({ cardId, wallet = [], profile, open: startOpen = false, label = "Why this card?", compact = false }) {
   const [open, setOpen] = useState(startOpen);
   const e = useMemo(() => explainCard(cardId, wallet, profile, walletValue), [cardId, wallet, profile]);
   return (
@@ -42,11 +45,11 @@ export default function WhyThisCard({ cardId, wallet = [], profile, open: startO
       <div className="v7-hint-row">
         <div>
           <p className="t-eyebrow v7-hint-label">{label}</p>
-          <p className="why-sentence">{whySentence(e)}</p>
-          {e.ecosystem.map((x) => <p key={x.currency} className="t-caption why-eco" data-testid="why-ecosystem">{x.text}</p>)}
-          {e.verdict && (
+          {!compact && <p className="why-sentence">{whySentence(e)}</p>}
+          {!compact && e.ecosystem.map((x) => <p key={x.currency} className="t-caption why-eco" data-testid="why-ecosystem">{x.text}</p>)}
+          {!compact && e.verdict && (
             <p className="t-caption" data-testid="worth-applying">Worth applying? <strong className={`why-verdict is-${e.verdict.toLowerCase()}`}>{VERDICT_TEXT[e.verdict]}</strong>
-              {e.verdict === "No" ? ` — ${e.topReason}.` : ` — ${signed(e.net)} a year after the ${money(e.hurdle.total)} application cost.`}</p>
+              {e.verdict === "No" ? ` — ${e.topReason}.` : ` — ${signed(e.net)} a year${hurdleWords(e.hurdle) ? ` beyond ${hurdleWords(e.hurdle)}` : ""}.`}</p>
           )}
         </div>
         <button type="button" className="v7-btn-quiet" aria-expanded={open} onClick={() => setOpen((o) => !o)}>

@@ -200,9 +200,14 @@ describe("Altitude Go is not recommended when dining already earns ≥ 3x", () =
       expect(recommended(r).find((x) => x.cardId === "usb-altitude-go").gain).toBeGreaterThan(MIN_GAIN);
     }
   });
-  it("when the benefit pass already chose a 3x-dining card (Strata Elite / AA Executive for an AA-hub flyer)", () => {
-    const r = optimizeWallet({ spend: { dining: 500, groceries: 500 }, groceryStore: "supermarket", ...heavyDining, wants: "travel", feeBudget: 700, travel: { trips: 6, lounges: "yes", homeAirport: "DFW" }, brands: { airlines: ["aa"] } });
-    expect(recIds(r)).not.toContain("usb-altitude-go");
+  it("beside a 3x-dining card it joins only when its 4% on dining clears the person's bar", () => {
+    for (const newCardThreshold of [0, 25, 75]) {
+      const r = optimizeWallet({ spend: { dining: 500, groceries: 500 }, groceryStore: "supermarket", ...heavyDining, wants: "travel", feeBudget: 700, travel: { trips: 6, lounges: "yes", homeAirport: "DFW" }, brands: { airlines: ["aa"] }, newCardThreshold });
+      if (!recIds(r).includes("usb-altitude-go")) continue;
+      expect(r.worth?.["usb-altitude-go"]?.gain ?? recommended(r).find((x) => x.cardId === "usb-altitude-go").gain).toBeGreaterThan(newCardThreshold);
+      const dining = walletValue(r.wallet, r.profile).earning.byBucket.dining;
+      for (const row of dining.filter((x) => x.cardId === "usb-altitude-go")) expect(row.pct).toBeGreaterThan(Math.max(...dining.filter((x) => x.cardId !== "usb-altitude-go").map((x) => x.pct), 0));
+    }
   });
   it("control: among no-fee cards it is picked for a cash diner with no dining card (so the rule above is real)", () => {
     const alt = BY_ID["usb-altitude-go"];

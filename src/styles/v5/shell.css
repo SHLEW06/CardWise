@@ -72,3 +72,13 @@
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(page), ::view-transition-new(page) { animation: none; }
 }
+
+/* Two pages in one tab (Checkout · Offers, Wallet Lab · Explore). The page
+   below keeps its own top padding, so the switch sits just above it. */
+.v5 .subtabs-wrap { max-width: var(--max); margin: 0 auto; padding: 24px var(--gutter) 0; position: relative; z-index: 1; }
+.v5 .subtabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--hair); border-radius: 999px; background: color-mix(in srgb, var(--surface, #111) 70%, transparent); }
+.v5 .subtab { border: 0; background: none; color: var(--ink-2); font: inherit; font-size: .9375rem; padding: 8px 16px; border-radius: 999px; cursor: pointer; transition: background var(--t-2, .2s), color var(--t-2, .2s); }
+.v5 .subtab:hover { color: var(--ink); }
+.v5 .subtab[aria-selected="true"] { background: var(--ink); color: var(--bg, #0b0b0c); }
+.v5 .subtab:focus-visible { outline: 2px solid var(--gold, currentColor); outline-offset: 2px; }
+.v5 .subtabs-wrap + .page { padding-top: clamp(24px, 3vw, 40px); }

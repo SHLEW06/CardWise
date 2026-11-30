@@ -17,12 +17,12 @@ afterEach(cleanup);
 beforeEach(() => localStorage.clear());
 
 describe("shell — five tabs + Profile avatar (v6 §17)", () => {
-  const TABS = ["Home", "Checkout", "Offers", "Wallet Lab", "Explore", "Edit/THC hotels", "Strategies"];   // v7f adds Hotels
+  const TABS = ["Home", "Checkout", "Wallet Lab", "Luxury hotels", "Strategies"];   // Offers sit in Checkout, Explore in Wallet Lab
   function Harness() {
     const [tab, setTab] = useState("home");
     return <AppShell current={tab} onNavigate={setTab} onLogo={() => {}}><p>page {tab}</p></AppShell>;
   }
-  it("has exactly Home · Checkout · Offers · Wallet Lab · Explore", () => {
+  it("has exactly Home · Checkout · Wallet Lab · Luxury hotels · Strategies", () => {
     expect(DESTINATIONS.map((d) => d.label)).toEqual(TABS);
     render(<Harness />);
     const navs = screen.getAllByRole("navigation", { name: "Main" });

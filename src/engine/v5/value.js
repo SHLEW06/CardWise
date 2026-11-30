@@ -233,6 +233,17 @@ export function lanesFor(card, profile, spend = buckets(profile)) {
   return out;
 }
 
+/* Utility bills: most electric, gas and water utilities that take cards do
+   it through a third-party processor that adds a convenience fee. We assume
+   2.5% on the utilities bucket for every card (METHODOLOGY §3, "Utility card
+   fees"), and the bill can always be paid from a bank account at 0%: a card
+   is only routed utilities when it earns more than the fee, and the net it
+   earns there is its rate minus the fee. "My utility doesn't charge a card
+   fee" (profile.utilityNoCardFee) removes it. */
+export const UTILITY_CARD_FEE_PCT = 2.5;
+/** % fee for paying this bucket by card (0 for everything but utilities). */
+export const cardFeePct = (bucket, profile) => (bucket === "utilities" && !profile?.utilityNoCardFee ? UTILITY_CARD_FEE_PCT : 0);
+
 /** Spend buckets: categories, with gas split by where they buy it. */
 export function buckets(profile) {
   const a = annualSpend(profile);
@@ -301,8 +312,11 @@ export function allocateSpend(cards, profile, opts = {}) {
   const cpp = opts.cpp || walletCpp(cards, profile);
   const lanes = [];
   for (const c of cards) for (const l of (opts.lanes?.[c.id] || lanesFor(c, profile, spend))) {
-    lanes.push({ ...l, pct: l.rate * cpp[c.id] });
-    if (opts.biltMode === "flexible" && c.pointCurrency === "bilt" && l.bucket !== "rent") lanes.push({ ...l, pct: l.rate * cpp[c.id] + 4, cashBonus: 4, pools: [...l.pools, { id: "bilt-cash-usable", cap: profile.biltCashAnnualUse / 0.04 }] });
+    /* Net % back: a card fee on this bucket (utilities) comes off; a lane
+       that nets 0 or less is never used — the bill is paid by bank. */
+    const fee = cardFeePct(l.bucket, profile);
+    lanes.push({ ...l, pct: l.rate * cpp[c.id] - fee, ...(fee ? { cardFeePct: fee } : {}) });
+    if (opts.biltMode === "flexible" && c.pointCurrency === "bilt" && l.bucket !== "rent") lanes.push({ ...l, pct: l.rate * cpp[c.id] + 4 - fee, cashBonus: 4, pools: [...l.pools, { id: "bilt-cash-usable", cap: profile.biltCashAnnualUse / 0.04 }] });
   }
   /* Ties go to the card whose bonus is FOR this spend (the Costco Visa's 2%
      at Costco over a flat 2% card), then bigger buckets, then card id. */
@@ -320,7 +334,7 @@ export function allocateSpend(cards, profile, opts = {}) {
   const ordered = [...sol.rows].sort((a, b) => b.lane.pct - a.lane.pct || (a.lane.cardId < b.lane.cardId ? -1 : 1));
   for (const { lane: l, dollars: room, value } of ordered) {
     left[l.bucket] -= room;
-    (byBucket[l.bucket] ||= []).push({ cardId: l.cardId, dollars: room, rate: l.rate, cpp: cpp[l.cardId], pct: l.pct, value, rotating: !!l.rotating, capped: l.pools.length > 0 });
+    (byBucket[l.bucket] ||= []).push({ cardId: l.cardId, dollars: room, rate: l.rate, cpp: cpp[l.cardId], pct: l.pct, value, rotating: !!l.rotating, capped: l.pools.length > 0, ...(l.cardFeePct ? { cardFeePct: l.cardFeePct } : {}) });
     perCard[l.cardId].value += value;
     perCard[l.cardId].dollars += room;
     if (l.cashBonus) perCard[l.cardId].cashBonus = (perCard[l.cardId].cashBonus || 0) + room * l.cashBonus / 100;

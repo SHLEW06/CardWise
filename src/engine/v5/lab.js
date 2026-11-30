@@ -328,7 +328,7 @@ export function compareCards(aId, bId, setup, rawProfile) {
     row("lounge", "Lounges", A?.lounge ?? null, Bs.lounge, "usd"),
     row("fee", "Yearly fee", A?.fee ?? null, Bs.fee, "usd", false),
     row("adds", "Yearly net it adds", A?.adds ?? null, Bs.adds, "usd"),
-    row("hurdle", "Application cost", A?.hurdle ?? null, Bs.hurdle, "usd", false),
+    row("hurdle", "Bar for a new card", A?.hurdle ?? null, Bs.hurdle, "usd", false),
   ];
   return { a: A, b: Bs, rows };
 }

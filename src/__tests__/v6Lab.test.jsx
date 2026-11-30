@@ -76,7 +76,7 @@ describe("Wallet Lab screen", () => {
     const dialog = screen.getByRole("dialog", { name: /Dining alternatives/ });
     fireEvent.click(within(dialog).getAllByRole("button", { name: "Compare" })[0]);
     expect(within(dialog).getByTestId("swap-compare")).toBeInTheDocument();
-    for (const row of ["Dining", "Groceries", "Gas", "Travel", "Online shopping", "Everything else", "Credits you'd use", "Lounges", "Yearly fee", "Yearly net it adds", "Application cost"]) {
+    for (const row of ["Dining", "Groceries", "Gas", "Travel", "Online shopping", "Everything else", "Credits you'd use", "Lounges", "Yearly fee", "Yearly net it adds", "Bar for a new card"]) {
       expect(within(dialog).getByRole("rowheader", { name: row })).toBeInTheDocument();
     }
     fireEvent.click(within(dialog).getAllByRole("button", { name: /^(Add alongside|Replace)/ })[0]);

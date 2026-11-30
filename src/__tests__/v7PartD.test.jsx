@@ -53,7 +53,7 @@ describe("D2 · add alongside vs replace", () => {
 describe("D3 · compare", () => {
   it("per-row values and deltas, coloured better / worse; the same rows the brief lists", () => {
     const c = compareCards("robinhood-gold", "amex-bce", ["robinhood-gold"], { cardsHeld: ["robinhood-gold"], memberships: ["robinhood-gold"], spend: { ...zero, online: 300 } });
-    expect(c.rows.map((r) => r.label)).toEqual([...COMPARE_ROWS.map((r) => r.label), "Credits you'd use", "Lounges", "Yearly fee", "Yearly net it adds", "Application cost"]);
+    expect(c.rows.map((r) => r.label)).toEqual([...COMPARE_ROWS.map((r) => r.label), "Credits you'd use", "Lounges", "Yearly fee", "Yearly net it adds", "Bar for a new card"]);
     const online = c.rows.find((r) => r.key === "online");
     expect(online.a).toBeCloseTo(3, 9);
     expect(online.b).toBeCloseTo(3, 9);

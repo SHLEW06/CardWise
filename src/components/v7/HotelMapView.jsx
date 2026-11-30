@@ -309,7 +309,7 @@ function HotelMapView({ markers, unmapped = 0, onPickHotel, onShowCity, ariaLabe
       {sel && (
         <div className="hmap-card" key={sel.key} role="region" aria-label={`Hotels in ${sel.name}`} data-testid="map-city-card">
           <div className="hmap-card-head">
-            <div><strong>{sel.name}</strong>{sel.country ? <span>, {sel.country}</span> : null}<small>{sel.n} Edit / THC / FHR hotel{sel.n === 1 ? "" : "s"}{isApprox(sel.hotels) ? " · position approximate" : ""}</small></div>
+            <div><strong>{sel.name}</strong>{sel.country ? <span>, {sel.country}</span> : null}<small>{sel.n} luxury hotel{sel.n === 1 ? "" : "s"} with card perks{isApprox(sel.hotels) ? " · position approximate" : ""}</small></div>
             <button type="button" className="hmap-x" onClick={() => setPicked(null)} aria-label="Close city card"><X size={16} /></button>
           </div>
           <ul>
